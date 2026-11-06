@@ -1,0 +1,10 @@
+.cache
+.env
+.env.*
+.git
+.pnpm-store
+bin
+infra
+web/dist
+web/node_modules
+**/*.tsbuildinfo

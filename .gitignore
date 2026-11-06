@@ -1,0 +1,13 @@
+.env
+.env.deploy
+.neon
+.cache/
+.pnpm-store/
+bin/
+web/dist/
+web/node_modules/
+web/*.tsbuildinfo
+infra/terraform/.terraform/
+infra/terraform/*.tfstate
+infra/terraform/*.tfstate.*
+infra/terraform/terraform.auto.tfvars

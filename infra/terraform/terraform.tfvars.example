@@ -1,0 +1,8 @@
+project_id     = "meu-projeto-gcp"
+region         = "southamerica-east1"
+app_name       = "feedbacko"
+web_origin     = "https://feedbacko.pages.dev"
+s3_endpoint    = "https://ACCOUNT_ID.r2.cloudflarestorage.com"
+s3_bucket      = "feedbacko"
+deploy_runtime = false
+max_instances  = 3

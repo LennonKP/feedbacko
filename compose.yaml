@@ -1,0 +1,61 @@
+name: feedbacko
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-feedbacko}
+      POSTGRES_USER: ${POSTGRES_USER:-feedbacko}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-feedbacko}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./db/migrations:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  minio:
+    image: minio/minio:latest
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${S3_ACCESS_KEY:-feedbacko}
+      MINIO_ROOT_PASSWORD: ${S3_SECRET_KEY:-feedbacko-local-secret}
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - minio_data:/data
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  minio-init:
+    image: minio/mc:latest
+    depends_on:
+      minio:
+        condition: service_healthy
+    environment:
+      MINIO_ROOT_USER: ${S3_ACCESS_KEY:-feedbacko}
+      MINIO_ROOT_PASSWORD: ${S3_SECRET_KEY:-feedbacko-local-secret}
+      S3_BUCKET: ${S3_BUCKET:-feedbacko}
+    volumes:
+      - ./infra/minio/cors.xml:/config/cors.xml:ro
+    entrypoint: >-
+      /bin/sh -c '
+      mc alias set local http://minio:9000 "$${MINIO_ROOT_USER}" "$${MINIO_ROOT_PASSWORD}" &&
+      mc mb --ignore-existing "local/$${S3_BUCKET}" &&
+      mc cors set "local/$${S3_BUCKET}" /config/cors.xml
+      '
+    restart: "no"
+
+volumes:
+  postgres_data:
+  minio_data:
