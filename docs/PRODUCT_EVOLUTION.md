@@ -1,7 +1,7 @@
 # Evolução do Feedbacko: times, planos e revisão
 
 Documento de planejamento na branch `codex/teams-plans-review-workflow`.
-Descreve o produto proposto; não representa funcionalidades já implementadas.
+Registro da proposta original. A implementação e suas limitações atuais estão em [TEAMS_OPERATIONS.md](TEAMS_OPERATIONS.md).
 Os nomes, limites comerciais e escolhas marcadas como proposta ainda podem mudar.
 
 ## 1. Direção confirmada

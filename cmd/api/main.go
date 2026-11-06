@@ -7,9 +7,11 @@ import (
 	"os"
 	"time"
 
+	mailadapter "feedbacko/internal/adapters/mail"
 	"feedbacko/internal/adapters/objectstore"
 	"feedbacko/internal/adapters/postgres"
 	"feedbacko/internal/application"
+	"feedbacko/internal/collaboration"
 	"feedbacko/internal/httpapi"
 	"feedbacko/internal/identity"
 )
@@ -36,6 +38,16 @@ func main() {
 		log.Fatal(err)
 	}
 	media := application.NewMedia(blobs, identityModule)
+	collaborationRepo := postgres.NewCollaborationRepository(pool)
+	media.RetainBlob = collaborationRepo.RetainBlob
+	collaborationService := collaboration.New(collaborationRepo, secret, env("WEB_ORIGIN", "http://localhost:5173"))
+	if smtpAddress := os.Getenv("SMTP_ADDR"); smtpAddress != "" {
+		mailer := mailadapter.SMTP{Address: smtpAddress, Username: os.Getenv("SMTP_USER"), Password: os.Getenv("SMTP_PASSWORD"), From: env("SMTP_FROM", "Feedbacko <convites@feedbacko.local>")}
+		collaborationService.Mailer = mailer
+		go collaborationService.RunMail(context.Background(), mailer, func(err error) { log.Printf("envio de convite pendente: %v", err) })
+	} else {
+		log.Print("SMTP_ADDR ausente: convites serão enfileirados até configurar o envio")
+	}
 	editorial := application.NewEditorial(repository, categoryRepository, media)
 	categories := application.NewCategories(categoryRepository)
 	app := httpapi.New(
@@ -49,7 +61,7 @@ func main() {
 
 	server := &http.Server{
 		Addr:              addr,
-		Handler:           app.Routes(),
+		Handler:           app.WithCollaboration(collaborationService).Routes(),
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       15 * time.Second,
 		WriteTimeout:      15 * time.Second,

@@ -25,8 +25,9 @@ var mediaExtensions = map[string]string{
 
 // Media owns upload authorization, validation and private object access.
 type Media struct {
-	blobs   BlobStore
-	tickets UploadTicketSigner
+	blobs      BlobStore
+	tickets    UploadTicketSigner
+	RetainBlob func(context.Context, string) (bool, error)
 }
 
 func NewMedia(blobs BlobStore, tickets UploadTicketSigner) *Media {
@@ -107,7 +108,7 @@ func (m *Media) URL(ctx context.Context, key string) (string, error) {
 	if _, err := m.blobs.Stat(ctx, key); err != nil {
 		return "", err
 	}
-	return m.blobs.PresignGet(ctx, key, 2*time.Hour)
+	return m.blobs.PresignGet(ctx, key, 5*time.Minute)
 }
 
 func (m *Media) promote(ctx context.Context, temporaryKey, finalKey string) error {
@@ -115,6 +116,15 @@ func (m *Media) promote(ctx context.Context, temporaryKey, finalKey string) erro
 }
 
 func (m *Media) delete(ctx context.Context, key string) error {
+	if m.RetainBlob != nil {
+		retain, err := m.RetainBlob(ctx, key)
+		if err != nil {
+			return err
+		}
+		if retain {
+			return nil
+		}
+	}
 	return m.blobs.Delete(ctx, key)
 }
 

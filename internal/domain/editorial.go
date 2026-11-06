@@ -20,21 +20,23 @@ type Client struct {
 }
 
 type Post struct {
-	ID           string    `json:"id"`
-	TenantID     string    `json:"-"`
-	ClientID     string    `json:"clienteId"`
-	ClientName   string    `json:"cliente"`
-	Title        string    `json:"titulo"`
-	Description  string    `json:"descricao,omitempty"`
-	CategoryID   string    `json:"categoriaId"`
-	CategoryName string    `json:"categoria"`
-	Status       string    `json:"status"`
-	ReviewToken  string    `json:"-"`
-	ReviewPath   string    `json:"linkRevisao,omitempty"`
-	CreatedAt    time.Time `json:"criadoEm"`
-	DeliveryAt   time.Time `json:"entregaEm"`
-	UpdatedAt    time.Time `json:"atualizadoEm"`
-	Pieces       []Piece   `json:"pecas"`
+	ReviewCycle    string    `json:"reviewCycle,omitempty"`
+	ApprovalStatus string    `json:"approvalStatus,omitempty"`
+	ID             string    `json:"id"`
+	TenantID       string    `json:"-"`
+	ClientID       string    `json:"clienteId"`
+	ClientName     string    `json:"cliente"`
+	Title          string    `json:"titulo"`
+	Description    string    `json:"descricao,omitempty"`
+	CategoryID     string    `json:"categoriaId"`
+	CategoryName   string    `json:"categoria"`
+	Status         string    `json:"status"`
+	ReviewToken    string    `json:"-"`
+	ReviewPath     string    `json:"linkRevisao,omitempty"`
+	CreatedAt      time.Time `json:"criadoEm"`
+	DeliveryAt     time.Time `json:"entregaEm"`
+	UpdatedAt      time.Time `json:"atualizadoEm"`
+	Pieces         []Piece   `json:"pecas"`
 }
 
 type Piece struct {

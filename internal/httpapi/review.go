@@ -4,9 +4,22 @@ import (
 	"errors"
 	"feedbacko/internal/domain"
 	"net/http"
+	"net/url"
 )
 
 func (h *Handler) getMedia(w http.ResponseWriter, r *http.Request) {
+	if h.collaboration != nil {
+		user, team := "", ""
+		if session, ok := h.optionalSession(r); ok {
+			user = session.User.ID
+			team = session.Tenant.ID
+		}
+		allowed, e := h.collaboration.MediaAllowed(r.Context(), user, team, r.PathValue("key"), r.URL.Query().Get("areaToken"))
+		if e != nil || !allowed {
+			fail(w, 404, "Arquivo não disponível.")
+			return
+		}
+	}
 	mediaURL, err := h.media.URL(r.Context(), r.PathValue("key"))
 	if errors.Is(err, domain.ErrNotFound) {
 		fail(w, http.StatusNotFound, "Arquivo não encontrado.")
@@ -42,6 +55,11 @@ func (h *Handler) getClientAreaReview(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		fail(w, http.StatusInternalServerError, "Não foi possível carregar a revisão.")
 		return
+	}
+	if h.collaboration != nil {
+		for i := range review.Pieces {
+			review.Pieces[i].MediaPath += "?areaToken=" + url.QueryEscape(r.PathValue("token"))
+		}
 	}
 	write(w, http.StatusOK, review)
 }

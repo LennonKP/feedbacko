@@ -5,14 +5,10 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { api } from "../../shared/api";
 import { DeleteConfirmationDialog } from "../../shared/DeleteConfirmationDialog";
-import type {
-  Client,
-  Post,
-  Session,
-} from "../../shared/types";
+import type { Client, Post, Session } from "../../shared/types";
 import { Arrow, ErrorNotice, Loading, message, Plus } from "../../shared/ui";
 import { AppHeader } from "../layout/AppHeader";
-import { ClientShareButton } from "../clients/ClientShareButton";
+
 import { ClientDialog } from "../clients/ClientDialog";
 import { PostDialog } from "./PostDialog";
 import { PostList } from "./PostList";
@@ -60,12 +56,12 @@ export function ClientPostsPage({
 
   function postCreated(post: Post) {
     setPosts((current) =>
-      [...current, post].sort((a, b) => a.deliveryAt.localeCompare(b.deliveryAt)),
+      [...current, post].sort((a, b) =>
+        a.deliveryAt.localeCompare(b.deliveryAt),
+      ),
     );
     setClient((current) =>
-      current
-        ? { ...current, postCount: current.postCount + 1 }
-        : current,
+      current ? { ...current, postCount: current.postCount + 1 } : current,
     );
     setDialogOpen(false);
   }
@@ -121,10 +117,9 @@ export function ClientPostsPage({
                 <Button onClick={() => setDialogOpen(true)}>
                   Nova entrega <Plus />
                 </Button>
-                <ClientShareButton
-                  clientId={client.id}
-                  clientName={client.name}
-                />
+                <Link to="/times" className="text-sm text-primary underline">
+                  Convidar para o time
+                </Link>
                 <div className="grid grid-cols-2 gap-3">
                   <Button
                     variant="outline"
@@ -160,10 +155,7 @@ export function ClientPostsPage({
                     current
                       ? {
                           ...current,
-                          postCount: Math.max(
-                            0,
-                            current.postCount - 1,
-                          ),
+                          postCount: Math.max(0, current.postCount - 1),
                         }
                       : current,
                   );

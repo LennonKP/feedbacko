@@ -27,7 +27,7 @@ Cloud Run API (southamerica-east1)
 
 ## Criar ou atualizar um usuário
 
-Não existe cadastro público. Para o banco local, com os containers iniciados:
+Contas administrativas são criadas por comando; convidados também podem criar conta pelo convite. Veja [times e convites](TEAMS_OPERATIONS.md) para concessão de planos e configuração de SMTP/worker. Para o banco local, com os containers iniciados:
 
 ```bash
 make create-user
@@ -47,9 +47,7 @@ O comando solicita interativamente:
 4. nome do estúdio;
 5. identificador do estúdio, como `estudio-mare`.
 
-Usar novamente o mesmo e-mail troca nome e senha. Como a interface ainda não
-possui seletor de tenant, a conta também é movida para o estúdio informado e
-mantém um único vínculo. Um identificador novo cria um tenant. A operação é
+Usar novamente o mesmo e-mail troca nome e senha. A interface permite selecionar times e o comando preserva os demais vínculos da conta. Ele não transfere a propriedade de um time que já tenha outro dono. Um identificador novo cria um tenant. A operação é
 transacional.
 
 Para automação, as mesmas entradas podem ser fornecidas por `ACCOUNT_NAME`,

@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useState } from "react";
-import { api } from "../../shared/api";
+import { api, setRequestTeam } from "../../shared/api";
 import type { Session } from "../../shared/types";
 
 type SessionState = {
@@ -11,7 +11,11 @@ type SessionState = {
 const SessionContext = createContext<SessionState | null>(null);
 
 export function SessionProvider({ children }: { children: React.ReactNode }) {
-  const [session, setSession] = useState<Session | null>(null);
+  const [session, updateSession] = useState<Session | null>(null);
+  const setSession = (next: Session | null) => {
+    setRequestTeam(next?.workspace.id ?? "");
+    updateSession(next);
+  };
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {

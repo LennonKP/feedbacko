@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useForm } from "@tanstack/react-form";
-import { FileImage, Send, Trash2 } from "lucide-react";
+import { FileImage, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -16,6 +16,7 @@ import {
   statusClasses,
   statusText,
 } from "../../shared/ui";
+import { RoundsPanel } from "../teams/RoundsPanel";
 import { AppHeader } from "../layout/AppHeader";
 
 export function PostEditorPage({
@@ -70,9 +71,6 @@ export function PostEditorPage({
     );
 
   const draft = post.status === "draft";
-  const sharedReview = post.status === "in_review" || post.status === "changes_requested";
-  const pending =
-    post.pieces.length === 0 ? ["Adicione pelo menos uma peça."] : [];
 
   return (
     <div className="min-h-screen bg-background text-foreground">
@@ -91,6 +89,7 @@ export function PostEditorPage({
               className={`inline-flex items-center gap-2 rounded-full border px-3 py-1 font-mono text-caption uppercase tracking-wider ${statusClasses[post.status]}`}
             >
               <i className="size-1.5 rounded-full bg-current" />
+              {post.cycle === "closed" ? "Fechada · " : ""}
               {statusText[post.status]}
             </span>
             <h1 className="mt-4 text-4xl font-bold tracking-tight sm:text-5xl">
@@ -210,52 +209,18 @@ export function PostEditorPage({
           </section>
         )}
 
-        {draft && (
-          <section className="mt-8 flex flex-col gap-5 rounded-lg border border-border bg-card p-5 sm:flex-row sm:items-center sm:justify-between sm:p-7">
-            <div>
-              <h2 className="text-xl font-semibold">Enviar para revisão</h2>
-              {pending.length ? (
-                <p className="mt-1 text-sm text-warning">
-                  Falta uma informação: {pending[0]}
-                </p>
-              ) : (
-                <p className="mt-1 text-sm text-muted-foreground">
-                  Ao enviar, o link do cliente será criado e este rascunho
-                  ficará bloqueado para edição.
-                </p>
-              )}
-            </div>
-            <Button
-              disabled={pending.length > 0 || !!busy}
-              onClick={() =>
-                void act("publicar", () => api.submitReview(post.id))
-              }
-            >
-              {busy === "publicar" ? "Enviando…" : "Enviar para revisão"}
-              <Send className="size-4" />
-            </Button>
-          </section>
-        )}
-        {sharedReview && (
-          <section className="mt-8 flex flex-col gap-5 rounded-lg border border-warning/40 bg-card p-5 sm:flex-row sm:items-center sm:justify-between sm:p-7">
-            <div>
-              <h2 className="text-xl font-semibold">Retirar da revisão</h2>
-              <p className="mt-1 text-sm text-muted-foreground">
-                A entrega deixará de aparecer na área do cliente e voltará a ser editável.
-              </p>
-            </div>
-            <Button
-              variant="outline"
-              disabled={!!busy}
-              onClick={() => {
-                if (window.confirm("Retirar esta entrega da revisão?"))
-                  void act("retirar", () => api.withdrawReview(post.id));
-              }}
-            >
-              {busy === "retirar" ? "Retirando…" : "Retirar revisão"}
-            </Button>
-          </section>
-        )}
+        <RoundsPanel
+          postId={post.id}
+          cycle={post.cycle}
+          session={session}
+          canEdit
+          onChanged={() => {
+            void api
+              .post(postId)
+              .then(setPost)
+              .catch((err) => setError(message(err)));
+          }}
+        />
       </main>
     </div>
   );

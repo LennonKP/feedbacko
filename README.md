@@ -1,11 +1,10 @@
 # Feedbacko
 
-MVP de planejamento e aprovação criativa para designers e seus clientes. A home
-é um painel organizado por filas de trabalho (`Tudo`, `Precisa de ação`,
-`Aguardando cliente`, `Próximas entregas`, `Atrasadas` e `Aprovadas`) com um
-seletor de cliente; a carteira fica em `/clientes` e cada cliente possui sua
-própria área pública com todos os posts já liberados para revisão. O cliente
-comenta e decide cada peça sem precisar criar conta.
+Planejamento e aprovação criativa com times, convites por e-mail e revisão colaborativa. Designers criam entregas com imagens ou vídeos, escolhem quem precisa aprovar e acompanham decisões sem perder o histórico. Clientes convidados criam conta gratuitamente com nome e senha; não precisam contratar plano.
+
+Em `/times`, cada pessoa acessa os times de que participa. Quem possui plano pode criar times próprios e convidar criadores ou revisores. Planos estão disponíveis por concessão administrativa, com limites de times; cobrança automática ainda não está integrada.
+
+Veja [configuração, regras de acesso, APIs e limitações](docs/TEAMS_OPERATIONS.md). A carteira e o painel editorial existentes continuam disponíveis aos criadores. Áreas públicas antigas continuam atendendo apenas entregas que ainda não passaram para rodadas autenticadas.
 
 ## Rodar localmente
 
@@ -33,8 +32,7 @@ pergunta nome, e-mail, senha e estúdio sem exibir a senha:
 make create-user
 ```
 
-Não existe rota de cadastro público. Novas contas e rotações de senha passam
-exclusivamente por `cmd/create-user`.
+Contas administrativas e rotações de senha passam por `cmd/create-user`. Pessoas convidadas criam sua conta pelo convite. Conceda direitos de plano às contas novas com `cmd/set-plan`, conforme a documentação de operação.
 
 ## Organização
 
@@ -64,8 +62,7 @@ o comprovante assinado e os metadados dos objetos, promovendo-os de temporários
 para peças somente ao criar o post.
 
 O contrato canônico HTTP/JSON usa nomes em inglês e estados `draft`, `in_review`,
-`changes_requested` e `approved`. A única URL compartilhável é a área do
-cliente; a revisão de cada entrega é acessada dentro dela. O filtro semântico
+`changes_requested` e `approved`. A colaboração nova usa convites e sessões por time. A área do cliente com token continua apenas para entregas legadas; depois da primeira rodada autenticada, ela deixa de expor a entrega. O filtro semântico
 do painel e o fluxo de retirada da revisão estão documentados em
 [`docs/API_CONTRACT.md`](docs/API_CONTRACT.md).
 
@@ -87,7 +84,7 @@ A infraestrutura atual e o procedimento enxuto de deploy estão em
 - JWT assinado com HMAC-SHA-256 dentro de cookie `HttpOnly` e `SameSite=Lax`.
 - Cookie `Secure` automaticamente em origem HTTPS ou atrás de proxy HTTPS.
 - Senhas persistidas no PostgreSQL como PBKDF2-SHA-256 com salt aleatório.
-- Contas criadas somente pelo comando administrativo; não há cadastro público.
+- Contas criadas por convite validado ou pelo comando administrativo; não há cadastro público aberto.
 - Rotas administrativas filtradas pelo tenant do JWT.
 - Links públicos não são aceitos como credenciais administrativas.
 - Corpos JSON e uploads limitados e mensagens de erro públicas em pt-BR.
@@ -99,13 +96,11 @@ usado para compartilhamento por uma
 estratégia com criptografia ou rotação. A migration já mantém também seu hash
 SHA-256 para validação futura.
 
-O vocabulário canônico do produto está em `CONTEXT.md`: todo post pertence
-diretamente a um cliente.
+O vocabulário canônico do produto está em `CONTEXT.md`. As entregas existentes preservam sua associação a clientes; novos times recebem um cliente inicial para permitir o uso imediato do editor.
 
 Os formulários de login, cliente, post e comentário usam TanStack Form com
 validação Zod. O cadastro aceita um rascunho sem imagens ou até 10 imagens de
-15 MB e não pede formato ou quantidade separadamente. O compartilhamento gera um
-link estável para a área do cliente; rascunhos não aparecem nela. Em dispositivos
+15 MB e não pede formato ou quantidade separadamente. O compartilhamento legado mantém um link estável para a área do cliente; rascunhos e entregas com rodadas autenticadas não aparecem nela. Em dispositivos
 compatíveis, o compartilhamento abre o menu nativo
 (incluindo WhatsApp instalado); nos demais, copia a URL pública e confirma com
 um toast Shadcn/Sonner.

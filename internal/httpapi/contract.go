@@ -39,7 +39,7 @@ func canonicalValue(value any) any {
 	case domain.Client:
 		return map[string]any{"id": item.ID, "name": item.Name, "contact": item.Contact, "postCount": item.PostCount, "createdAt": item.CreatedAt}
 	case identity.Session:
-		return map[string]any{"user": map[string]any{"id": item.User.ID, "name": item.User.Name, "email": item.User.Email}, "workspace": map[string]any{"id": item.Tenant.ID, "name": item.Tenant.Name}}
+		return map[string]any{"user": map[string]any{"id": item.User.ID, "name": item.User.Name, "email": item.User.Email}, "workspace": map[string]any{"id": item.Tenant.ID, "name": item.Tenant.Name, "role": item.Tenant.Role}}
 	case []domain.Client:
 		result := make([]any, len(item))
 		for i := range item {
@@ -121,6 +121,16 @@ func canonicalMap(input map[string]any) map[string]any {
 }
 
 func canonicalPost(post domain.Post) map[string]any {
+	status := englishStatus(post.Status)
+	if status != "draft" && post.ApprovalStatus != "" {
+		switch post.ApprovalStatus {
+		case "approved", "changes_requested":
+			status = post.ApprovalStatus
+		default:
+			status = "in_review"
+		}
+	}
+
 	pieces := make([]any, len(post.Pieces))
 	for i := range post.Pieces {
 		pieces[i] = canonicalPiece(post.Pieces[i])
@@ -128,7 +138,7 @@ func canonicalPost(post domain.Post) map[string]any {
 	return map[string]any{
 		"id": post.ID, "clientId": post.ClientID, "clientName": post.ClientName,
 		"title": post.Title, "description": post.Description, "categoryId": post.CategoryID, "categoryName": post.CategoryName,
-		"status": englishStatus(post.Status), "createdAt": post.CreatedAt,
+		"status": status, "cycle": post.ReviewCycle, "approvalStatus": post.ApprovalStatus, "createdAt": post.CreatedAt,
 		"deliveryAt": post.DeliveryAt, "updatedAt": post.UpdatedAt, "pieces": pieces,
 	}
 }

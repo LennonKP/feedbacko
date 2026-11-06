@@ -90,7 +90,7 @@ func (r *EditorialRepository) DeleteClient(ctx context.Context, tenantID, client
 		SELECT pc.object_key FROM pieces pc
 		JOIN revisions rv ON rv.tenant_id=pc.tenant_id AND rv.id=pc.revision_id
 		JOIN posts p ON p.tenant_id=rv.tenant_id AND p.id=rv.post_id
-		WHERE p.tenant_id=$1 AND p.client_id=$2`, tenantID, clientID)
+		WHERE p.tenant_id=$1 AND p.client_id=$2 UNION SELECT rf.object_key FROM round_files rf JOIN review_rounds rr ON rr.id=rf.round_id JOIN posts p ON p.id=rr.post_id AND p.tenant_id=rr.tenant_id WHERE p.tenant_id=$1 AND p.client_id=$2`, tenantID, clientID)
 	if err != nil {
 		return nil, fmt.Errorf("listar arquivos do cliente: %w", err)
 	}
@@ -156,6 +156,13 @@ func (r *EditorialRepository) ClientArea(ctx context.Context, token string) (dom
 		if post.Status == "rascunho" || post.Status == "draft" {
 			continue
 		}
+		var managed bool
+		if err := r.pool.QueryRow(ctx, `SELECT EXISTS(SELECT 1 FROM review_rounds WHERE tenant_id=$1 AND post_id=$2)`, tenantID, post.ID).Scan(&managed); err != nil {
+			return domain.ClientArea{}, err
+		}
+		if managed {
+			continue
+		}
 		area.Posts = append(area.Posts, toClientAreaPost(post))
 	}
 	return area, nil
@@ -165,18 +172,18 @@ func (r *EditorialRepository) Posts(ctx context.Context, tenantID string, filter
 	rows, err := r.pool.Query(ctx, postSelect+`
 		WHERE p.tenant_id = $1
 		  AND ($2::uuid IS NULL OR p.client_id = $2)
-		  AND ($3::text IS NULL OR p.status = $3)
+		  AND ($3::text IS NULL OR state.effective_status = $3)
 		  AND ($4::timestamptz IS NULL OR p.created_at >= $4)
 		  AND ($5::timestamptz IS NULL OR p.created_at < $5 + INTERVAL '1 day')
 		  AND ($6::date IS NULL OR p.delivery_at >= $6)
 		  AND ($7::date IS NULL OR p.delivery_at <= $7)
 		  AND ($8::text = '' OR
 			($8 = 'all') OR
-			($8 = 'needs_action' AND p.status IN ('draft','rascunho','changes_requested','ajustes')) OR
-			($8 = 'waiting_client' AND p.status IN ('in_review','em_revisao')) OR
-			($8 = 'upcoming' AND p.status NOT IN ('approved','aprovado') AND p.delivery_at >= CURRENT_DATE AND p.delivery_at < CURRENT_DATE + INTERVAL '8 days') OR
-			($8 = 'overdue' AND p.status NOT IN ('approved','aprovado') AND p.delivery_at < CURRENT_DATE) OR
-			($8 = 'approved' AND p.status IN ('approved','aprovado')))
+			($8 = 'needs_action' AND p.review_cycle<>'closed' AND state.effective_status IN ('draft','rascunho','changes_requested','ajustes')) OR
+			($8 = 'waiting_client' AND p.review_cycle<>'closed' AND state.effective_status IN ('in_review','em_revisao')) OR
+			($8 = 'upcoming' AND p.review_cycle<>'closed' AND state.effective_status NOT IN ('approved','aprovado') AND p.delivery_at >= CURRENT_DATE AND p.delivery_at < CURRENT_DATE + INTERVAL '8 days') OR
+			($8 = 'overdue' AND p.review_cycle<>'closed' AND state.effective_status NOT IN ('approved','aprovado') AND p.delivery_at < CURRENT_DATE) OR
+			($8 = 'approved' AND state.effective_status IN ('approved','aprovado')))
 		  AND ($9::uuid IS NULL OR p.category_id = $9)
 		ORDER BY p.delivery_at ASC, p.created_at DESC`, tenantID, nullableString(filter.ClientID), nullableStatus(filter.Status), filter.CreatedFrom, filter.CreatedTo, filter.DeliveryFrom, filter.DeliveryTo, filter.View, nullableString(filter.CategoryID))
 	if err != nil {
@@ -247,7 +254,8 @@ func (r *EditorialRepository) DeletePost(ctx context.Context, tenantID, postID s
 	keys, err := objectKeys(ctx, tx, `
 		SELECT pc.object_key FROM pieces pc
 		JOIN revisions rv ON rv.tenant_id=pc.tenant_id AND rv.id=pc.revision_id
-		WHERE rv.tenant_id=$1 AND rv.post_id=$2`, tenantID, postID)
+		WHERE rv.tenant_id=$1 AND rv.post_id=$2
+ UNION SELECT rf.object_key FROM round_files rf JOIN review_rounds rr ON rr.id=rf.round_id WHERE rr.tenant_id=$1 AND rr.post_id=$2`, tenantID, postID)
 	if err != nil {
 		return nil, fmt.Errorf("listar arquivos do post: %w", err)
 	}
@@ -448,8 +456,9 @@ func (r *EditorialRepository) UpdateReviewInClientArea(ctx context.Context, area
 
 const postSelect = `
 	SELECT p.id::text, p.tenant_id::text, p.client_id::text, c.name, p.category_id::text, category.name, p.title,
-	       p.description, p.status, COALESCE(rl.token, ''), p.created_at, p.delivery_at, p.updated_at
+	       p.description, p.status, COALESCE(rl.token, ''), p.created_at, p.delivery_at, p.updated_at,p.review_cycle,state.approval_status
 	FROM posts p
+ LEFT JOIN post_review_state state ON state.tenant_id=p.tenant_id AND state.post_id=p.id
 	JOIN clients c ON c.tenant_id=p.tenant_id AND c.id=p.client_id
 	JOIN categories category ON category.tenant_id=p.tenant_id AND category.id=p.category_id
 	LEFT JOIN LATERAL (
@@ -485,7 +494,7 @@ func objectKeys(ctx context.Context, db database, query string, args ...any) ([]
 func scanPost(row rowScanner) (domain.Post, error) {
 	var post domain.Post
 	var token string
-	err := row.Scan(&post.ID, &post.TenantID, &post.ClientID, &post.ClientName, &post.CategoryID, &post.CategoryName, &post.Title, &post.Description, &post.Status, &token, &post.CreatedAt, &post.DeliveryAt, &post.UpdatedAt)
+	err := row.Scan(&post.ID, &post.TenantID, &post.ClientID, &post.ClientName, &post.CategoryID, &post.CategoryName, &post.Title, &post.Description, &post.Status, &token, &post.CreatedAt, &post.DeliveryAt, &post.UpdatedAt, &post.ReviewCycle, &post.ApprovalStatus)
 	if err != nil {
 		return domain.Post{}, fmt.Errorf("ler post: %w", err)
 	}
@@ -497,7 +506,7 @@ func scanPost(row rowScanner) (domain.Post, error) {
 }
 
 func loadReviewPost(ctx context.Context, db database, token string, lock bool) (domain.Post, error) {
-	query := postSelect + ` JOIN revisions selected_revision ON selected_revision.tenant_id=p.tenant_id AND selected_revision.post_id=p.id JOIN review_links selected_link ON selected_link.tenant_id=selected_revision.tenant_id AND selected_link.revision_id=selected_revision.id WHERE selected_link.token=$1 AND selected_link.revoked_at IS NULL AND p.status NOT IN ('draft','rascunho')`
+	query := postSelect + ` JOIN revisions selected_revision ON selected_revision.tenant_id=p.tenant_id AND selected_revision.post_id=p.id JOIN review_links selected_link ON selected_link.tenant_id=selected_revision.tenant_id AND selected_link.revision_id=selected_revision.id WHERE selected_link.token=$1 AND selected_link.revoked_at IS NULL AND p.status NOT IN ('draft','rascunho') AND NOT EXISTS(SELECT 1 FROM review_rounds managed WHERE managed.tenant_id=p.tenant_id AND managed.post_id=p.id)`
 	if lock {
 		query += ` FOR UPDATE OF p`
 	}
@@ -512,7 +521,7 @@ func loadReviewPost(ctx context.Context, db database, token string, lock bool) (
 func loadReviewPostInClientArea(ctx context.Context, db database, areaToken, postID string, lock bool) (domain.Post, error) {
 	query := postSelect + `
 		JOIN client_share_links area_link ON area_link.tenant_id=p.tenant_id AND area_link.client_id=p.client_id
-		WHERE area_link.token=$1 AND area_link.revoked_at IS NULL AND p.id=$2 AND p.status NOT IN ('draft','rascunho')`
+		WHERE area_link.token=$1 AND area_link.revoked_at IS NULL AND p.id=$2 AND p.status NOT IN ('draft','rascunho') AND NOT EXISTS(SELECT 1 FROM review_rounds managed WHERE managed.tenant_id=p.tenant_id AND managed.post_id=p.id)`
 	if lock {
 		query += ` FOR UPDATE OF p`
 	}

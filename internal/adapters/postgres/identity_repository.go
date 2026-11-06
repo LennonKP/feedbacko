@@ -30,15 +30,15 @@ func (r *IdentityRepository) AccountByEmail(ctx context.Context, email string) (
 
 func (r *IdentityRepository) AccountByMembership(ctx context.Context, userID, tenantID string) (identity.Account, error) {
 	return scanAccount(r.pool.QueryRow(ctx, accountSelect+`
-		WHERE u.id = $1 AND t.id = $2
+		WHERE u.id = $1 AND (t.id = NULLIF($2,'')::uuid OR $2='' AND t.id IS NULL)
 		LIMIT 1`, userID, tenantID))
 }
 
 const accountSelect = `
-	SELECT u.id::text, t.id::text, u.name, u.email, u.password_hash, t.name
+	SELECT u.id::text, COALESCE(t.id::text,''), u.name, u.email, u.password_hash, COALESCE(t.name,''), COALESCE(tm.role,'')
 	FROM users u
-	JOIN tenant_members tm ON tm.user_id = u.id
-	JOIN tenants t ON t.id = tm.tenant_id
+	LEFT JOIN tenant_members tm ON tm.user_id = u.id
+	LEFT JOIN tenants t ON t.id = tm.tenant_id
 `
 
 func scanAccount(row pgx.Row) (identity.Account, error) {
@@ -50,6 +50,7 @@ func scanAccount(row pgx.Row) (identity.Account, error) {
 		&account.User.Email,
 		&account.PasswordHash,
 		&account.Tenant.Name,
+		&account.Tenant.Role,
 	)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return identity.Account{}, identity.ErrAccountNotFound

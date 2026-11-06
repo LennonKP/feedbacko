@@ -15,6 +15,8 @@ S3_ACCESS_KEY ?= feedbacko
 S3_SECRET_KEY ?= feedbacko-local-secret
 S3_REGION ?= us-east-1
 
+export SMTP_ADDR SMTP_FROM SMTP_USER SMTP_PASSWORD
+
 export JWT_SECRET WEB_ORIGIN POSTGRES_DB POSTGRES_USER POSTGRES_PASSWORD DATABASE_URL S3_ENDPOINT S3_BUCKET S3_ACCESS_KEY S3_SECRET_KEY S3_REGION
 
 .PHONY: help install dev stop migrate create-user test test-integration build format clean
