@@ -2,7 +2,7 @@
 
 Planejamento e aprovação criativa com times, convites por e-mail e revisão colaborativa. Designers criam entregas com imagens ou vídeos, escolhem quem precisa aprovar e acompanham decisões sem perder o histórico. Clientes convidados criam conta gratuitamente com nome e senha; não precisam contratar plano.
 
-Em `/times`, cada pessoa acessa os times de que participa. Quem possui plano pode criar times próprios e convidar criadores ou revisores. Planos estão disponíveis por concessão administrativa, com limites de times; cobrança automática ainda não está integrada.
+Em `/times`, cada pessoa acessa os times de que participa. Quem possui plano pode criar times próprios e convidar criadores ou revisores. Planos estão disponíveis por concessão administrativa, sem cotas comerciais de times, participantes, entregas ou armazenamento; cobrança automática ainda não está integrada.
 
 Veja [configuração, regras de acesso, APIs e limitações](docs/TEAMS_OPERATIONS.md). A carteira e o painel editorial existentes continuam disponíveis aos criadores. Áreas públicas antigas continuam atendendo apenas entregas que ainda não passaram para rodadas autenticadas.
 

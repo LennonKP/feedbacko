@@ -2,11 +2,11 @@
 
 ## Funcionalidades implementadas
 
-- `/times`: listar e selecionar times, criar time com capacidade de plano, ver membros e acompanhar revisões.
+- `/times`: listar e selecionar times, criar time com plano ativo, ver membros e acompanhar revisões.
 - Dono convida criadores e revisores por e-mail e pode revogar convites/remover membros.
 - `/convite#TOKEN`: prévia, cadastro com nome e senha para pessoa nova, login para conta existente e aceite explícito. Participar não exige plano nem pagamento.
 - Conta global, participações independentes e papel conferido na sessão a cada requisição.
-- Plano pessoal com limite agregado de times próprios; times de outras pessoas não consomem a cota do convidado.
+- Plano pessoal que permite criar times sem cotas comerciais. Participar dos times de outras pessoas continua gratuito.
 - Rodadas com conteúdo preservado, aprovadores e visibilidade definidos no envio.
 - Aprovação derivada da decisão mais recente de cada aprovador; decisões anteriores, comentários e mídias permanecem na rodada.
 - Fechar, reabrir e voltar ao rascunho são ações distintas de aprovar. Voltar ao rascunho encerra a rodada; reenviar cria outra.
@@ -14,6 +14,8 @@
 ## Configuração local
 
 Use as migrations normais (`make migrate`) no banco local. Antes de aplicar em produção, valide a migration `00011_teams_and_reviews.sql` em uma cópia isolada dos dados reais. Ela preserva os espaços e clientes existentes, escolhe um dono por espaço e concede plano Estúdio aos donos existentes. Não converte clientes em times nem transforma autores anônimos em usuários verificados.
+
+A migration `00012_unlimited_plans.sql` remove a antiga coluna de limite de times. Em um rollout gradual, publique primeiro a API desta versão (que não consulta a coluna), retire as instâncias antigas e só então aplique essa migration. O código novo também funciona com o schema anterior enquanto a coluna ainda existir.
 
 Crie a conta administrativa com `make create-user`. O comando preserva as participações existentes e não transfere um time que já tenha outro dono.
 
@@ -23,9 +25,9 @@ Conceda um plano explicitamente a contas novas, com `DATABASE_URL` do ambiente d
 ACCOUNT_EMAIL=designer@example.com PLAN_CODE=individual go run ./cmd/set-plan
 ```
 
-`PLAN_CODE` aceita `individual`, `studio` e `none`. `PLAN_ENDS_AT`, opcional, aceita data futura RFC3339. Nenhum comando efetua cobrança. Os limites iniciais são parâmetros de piloto: Individual permite 5 times próprios; Estúdio, 25. O catálogo está na tabela `plans`; os nomes, limites e preços comerciais ainda precisam ser validados. Não há limites anunciados de armazenamento ou colaboradores que não sejam efetivamente controlados.
+`PLAN_CODE` aceita `individual`, `studio` e `none`. `PLAN_ENDS_AT`, opcional, aceita data futura RFC3339. Nenhum comando efetua cobrança. Nesta fase, os planos não impõem cotas comerciais de times, participantes, entregas ou armazenamento. Individual e Estúdio permanecem como identificadores provisórios, sem diferença de capacidade; nomes e preços ainda precisam ser definidos. O catálogo está na tabela `plans`. Os limites técnicos de upload e os controles operacionais de convites permanecem.
 
-Assinatura ausente/expirada bloqueia criação e mutações nos times sustentados por ela, mantendo consulta. A remoção administrativa do plano não apaga arquivos ou membros. Não há carência comercial automatizada nem checkout nesta versão. Reduzir a capacidade preserva times existentes e bloqueia novas criações acima da cota.
+Assinatura ausente/expirada bloqueia criação e mutações nos times sustentados por ela, mantendo consulta. A remoção administrativa do plano não apaga arquivos ou membros. Não há carência comercial automatizada nem checkout nesta versão.
 
 ### Caixa de e-mail de teste
 
@@ -110,7 +112,7 @@ TEST_DATABASE_URL='postgres://usuario:senha@localhost:55432/banco_descartavel?ss
   go test ./internal/adapters/postgres ./internal/httpapi -count=1
 ```
 
-Use um PostgreSQL local descartável já inicializado com as migrations. Cada novo teste de integração cria e remove seu próprio schema, incluindo a fila de e-mail. Eles cobrem cadastro por convite, conta existente, sessão sem time, papel de revisor, time de outra pessoa, remoção de membro, limites concorrentes, snapshots e resultado derivado. Testes existentes de PostgreSQL/MinIO continuam com seus flags específicos.
+Use um PostgreSQL local descartável já inicializado com as migrations. Cada novo teste de integração cria e remove seu próprio schema, incluindo a fila de e-mail. Eles cobrem cadastro por convite, conta existente, sessão sem time, papel de revisor, time de outra pessoa, remoção de membro, criação concorrente sem cota de times, snapshots e resultado derivado. Testes existentes de PostgreSQL/MinIO continuam com seus flags específicos.
 
 Também foi exercitado manualmente no navegador: criar time, receber convite no Mailpit, cadastro gratuito, login do revisor, upload direto no MinIO, rodada com aprovadora específica, aprovação seguida de pedido de alterações, comentário e preservação da imagem anterior após remoção do rascunho. Conferência de tela de celular sem overflow horizontal.
 

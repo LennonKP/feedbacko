@@ -57,7 +57,7 @@ func (c *CollaborationRepository) Account(ctx context.Context, user string) (col
 		return a, err
 	}
 	var p collaboration.Plan
-	err = c.pool.QueryRow(ctx, `SELECT p.code,p.title,p.max_teams,s.ends_at FROM subscriptions s JOIN plans p ON p.code=s.plan_code WHERE s.user_id=$1 AND s.starts_at<=now() AND (s.ends_at IS NULL OR s.ends_at>now())`, user).Scan(&p.Code, &p.Title, &p.MaxTeams, &a.EndsAt)
+	err = c.pool.QueryRow(ctx, `SELECT p.code,p.title,s.ends_at FROM subscriptions s JOIN plans p ON p.code=s.plan_code WHERE s.user_id=$1 AND s.starts_at<=now() AND (s.ends_at IS NULL OR s.ends_at>now())`, user).Scan(&p.Code, &p.Title, &a.EndsAt)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return a, nil
 	}
@@ -65,7 +65,7 @@ func (c *CollaborationRepository) Account(ctx context.Context, user string) (col
 		return a, err
 	}
 	a.Plan = &p
-	a.CanCreate = a.OwnedTeams < p.MaxTeams
+	a.CanCreate = true
 	return a, nil
 }
 
@@ -97,20 +97,13 @@ func (c *CollaborationRepository) CreateTeam(ctx context.Context, user, name str
 		return collaboration.Team{}, err
 	}
 	defer tx.Rollback(ctx)
-	var limit int
-	err = tx.QueryRow(ctx, `SELECT p.max_teams FROM subscriptions s JOIN plans p ON p.code=s.plan_code WHERE s.user_id=$1 AND s.starts_at<=now() AND(s.ends_at IS NULL OR s.ends_at>now()) FOR UPDATE OF s`, user).Scan(&limit)
+	var active bool
+	err = tx.QueryRow(ctx, `SELECT true FROM subscriptions WHERE user_id=$1 AND starts_at<=now() AND(ends_at IS NULL OR ends_at>now()) FOR SHARE`, user).Scan(&active)
 	if errors.Is(err, pgx.ErrNoRows) {
-		return collaboration.Team{}, collaboration.ErrLimit
+		return collaboration.Team{}, collaboration.ErrPlanRequired
 	}
 	if err != nil {
 		return collaboration.Team{}, err
-	}
-	var count int
-	if err = tx.QueryRow(ctx, `SELECT count(*) FROM tenants WHERE owner_id=$1`, user).Scan(&count); err != nil {
-		return collaboration.Team{}, err
-	}
-	if count >= limit {
-		return collaboration.Team{}, collaboration.ErrLimit
 	}
 	var t collaboration.Team
 	err = tx.QueryRow(ctx, `INSERT INTO tenants(name,slug,owner_id) VALUES($1,gen_random_uuid()::text,$2) RETURNING id::text,name,owner_id::text`, name, user).Scan(&t.ID, &t.Name, &t.OwnerID)

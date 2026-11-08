@@ -153,8 +153,9 @@ export function TeamsPage() {
               <>
                 <p className="mt-3">{account.plan.title}</p>
                 <p className="mt-1 text-sm text-muted-foreground">
-                  {account.ownedTeams} de {account.plan.maxTeams} times
-                  próprios. Participar de outros times não usa esse limite.
+                  {account.ownedTeams}{" "}
+                  {account.ownedTeams === 1 ? "time próprio" : "times próprios"}
+                  . Você pode criar novos times sem limite de quantidade.
                 </p>
                 {account.endsAt && (
                   <p className="mt-2 text-sm">
@@ -195,11 +196,6 @@ export function TeamsPage() {
                 </label>
                 <Button disabled={busy}>Criar time</Button>
               </form>
-            )}
-            {account?.plan && !account.canCreate && (
-              <p className="mt-4 text-sm text-warning">
-                Você atingiu o limite de times do seu plano.
-              </p>
             )}
           </section>
         </div>

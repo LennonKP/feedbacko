@@ -132,7 +132,7 @@ func TestInvitationSignupMembershipAndRevocation(t *testing.T) {
 	if err != nil || account.Plan != nil || account.CanCreate {
 		t.Fatalf("guest got a subscription: %#v %v", account, err)
 	}
-	if _, err = f.repo.CreateTeam(ctx, user, "Forbidden"); !errors.Is(err, collaboration.ErrLimit) {
+	if _, err = f.repo.CreateTeam(ctx, user, "Forbidden"); !errors.Is(err, collaboration.ErrPlanRequired) {
 		t.Fatalf("guest created own team: %v", err)
 	}
 	if _, _, err = f.service.Accept(ctx, token, user, "", ""); err != nil {
@@ -245,26 +245,30 @@ func TestRoundsDeriveDecisionsAndFreezeContent(t *testing.T) {
 	}
 
 }
-func TestTeamQuotaConcurrentAndOwnerPlan(t *testing.T) {
+func TestUnlimitedTeamsConcurrentAndOwnerPlan(t *testing.T) {
 	f := setup(t)
 	ctx := context.Background()
 	var count atomic.Int32
 	var wg sync.WaitGroup
-	for i := 0; i < 10; i++ {
+	for i := 0; i < 32; i++ {
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
 			_, err := f.repo.CreateTeam(ctx, f.owner, "Mais um time")
 			if err == nil {
 				count.Add(1)
-			} else if !errors.Is(err, collaboration.ErrLimit) {
+			} else {
 				t.Error(err)
 			}
 		}()
 	}
 	wg.Wait()
-	if count.Load() != 4 {
-		t.Fatalf("quota raced: %d new teams", count.Load())
+	if count.Load() != 32 {
+		t.Fatalf("unexpected commercial quota: %d new teams", count.Load())
+	}
+	account, err := f.repo.Account(ctx, f.owner)
+	if err != nil || !account.CanCreate || account.OwnedTeams != 33 {
+		t.Fatalf("unlimited account: %#v %v", account, err)
 	}
 	other := uuid.NewString()
 	f.pool.Exec(ctx, `INSERT INTO users(id,name,email,password_hash) VALUES($1,'Outra pessoa',$2,'test')`, other, other+"@example.com")
@@ -429,7 +433,7 @@ func TestRestrictedRoundsAndExpiredOwnerPlan(t *testing.T) {
 	if _, err = f.repo.Rounds(ctx, allowed, f.team.ID, p.ID); err != nil {
 		t.Fatalf("expired plan hid history: %v", err)
 	}
-	if _, err = f.repo.CreateTeam(ctx, f.owner, "Mais um"); !errors.Is(err, collaboration.ErrLimit) {
+	if _, err = f.repo.CreateTeam(ctx, f.owner, "Mais um"); !errors.Is(err, collaboration.ErrPlanRequired) {
 		t.Fatalf("expired plan created team: %v", err)
 	}
 }

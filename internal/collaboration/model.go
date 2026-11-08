@@ -11,7 +11,8 @@ var ErrForbidden = errors.New("sem permissão para esta ação")
 var ErrInvalid = errors.New("dados inválidos")
 var ErrConflict = errors.New("a operação não está disponível neste estado")
 var ErrNotFound = errors.New("não encontrado")
-var ErrLimit = errors.New("seu plano não permite criar mais times")
+var ErrPlanRequired = errors.New("é necessário um plano ativo para criar times")
+var ErrLimit = errors.New("limite operacional de convites pendentes atingido")
 
 type Team struct {
 	ID      string `json:"id"`
@@ -26,9 +27,8 @@ type Member struct {
 	Role  string `json:"role"`
 }
 type Plan struct {
-	Code     string `json:"code"`
-	Title    string `json:"title"`
-	MaxTeams int    `json:"maxTeams"`
+	Code  string `json:"code"`
+	Title string `json:"title"`
 }
 type Account struct {
 	Plan       *Plan      `json:"plan"`

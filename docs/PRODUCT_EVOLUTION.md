@@ -4,6 +4,10 @@ Documento de planejamento na branch `codex/teams-plans-review-workflow`.
 Registro da proposta original. A implementação e suas limitações atuais estão em [TEAMS_OPERATIONS.md](TEAMS_OPERATIONS.md).
 Os nomes, limites comerciais e escolhas marcadas como proposta ainda podem mudar.
 
+## Atualização de direção — 08/11/2026
+
+Decisão para o lançamento inicial: não aplicar cotas comerciais de times, participantes, entregas ou armazenamento. Um plano ativo continua permitindo criar times; convidados continuam gratuitos. As hipóteses de limites e cobrança por colaboradores abaixo ficam como histórico, não como requisitos de implementação. Preços e checkout do Mercado Pago serão discutidos antes da integração; serviço de e-mail de produção ainda precisa ser escolhido e configurado.
+
 ## 1. Direção confirmada
 
 - Uma pessoa com plano pode criar times e convidar outras pessoas.

@@ -44,8 +44,10 @@ func collabError(w http.ResponseWriter, err error) bool {
 		fail(w, 422, "Confira os campos, os membros selecionados e as peças da entrega.")
 	case errors.Is(err, collaboration.ErrConflict):
 		fail(w, 409, "Esta ação não está disponível. Se já possui conta, entre com o e-mail convidado; caso contrário, confira o convite ou atualize a página.")
+	case errors.Is(err, collaboration.ErrPlanRequired):
+		fail(w, 403, "É necessário um plano ativo para criar times.")
 	case errors.Is(err, collaboration.ErrLimit):
-		fail(w, 403, "É necessário um plano ativo com capacidade disponível para criar times ou convites.")
+		fail(w, 429, "Há muitos convites pendentes neste time. Revogue os antigos ou aguarde o aceite antes de enviar novos.")
 	default:
 		fail(w, 500, "Não foi possível concluir a operação. Tente novamente.")
 	}

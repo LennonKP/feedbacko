@@ -81,7 +81,7 @@ Oferta de participação em um time para um e-mail específico, com papel e vali
 _Avoid_: Link público da entrega
 
 **Plano**:
-Conjunto de direitos e limites que uma pessoa pode contratar ou receber administrativamente para seus times próprios.
+Conjunto de direitos que uma pessoa pode contratar ou receber administrativamente para criar e sustentar seus times próprios. Nesta fase, não estabelece cotas comerciais de utilização.
 _Avoid_: Papel, participação
 
 **Assinatura**:

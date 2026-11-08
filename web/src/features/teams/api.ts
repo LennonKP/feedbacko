@@ -14,7 +14,7 @@ export interface Member {
   role: Role;
 }
 export interface Account {
-  plan: { code: string; title: string; maxTeams: number } | null;
+  plan: { code: string; title: string } | null;
   ownedTeams: number;
   canCreate: boolean;
   endsAt: string | null;
