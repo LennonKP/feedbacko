@@ -15,7 +15,13 @@ const views: { value: View; label: string }[] = [
   { value: "approved", label: "Aprovadas" },
 ];
 
-export function DashboardPage({ session, onLogout }: { session: Session; onLogout: () => void }) {
+export function DashboardPage({
+  session,
+  onLogout,
+}: {
+  session: Session;
+  onLogout: () => void;
+}) {
   const [clients, setClients] = useState<Client[]>([]);
   const [posts, setPosts] = useState<Post[]>([]);
   const [clientId, setClientId] = useState("");
@@ -24,7 +30,8 @@ export function DashboardPage({ session, onLogout }: { session: Session; onLogou
   const [error, setError] = useState("");
 
   useEffect(() => {
-    api.clients()
+    api
+      .clients()
       .then((response) => setClients(response.clients))
       .catch((err) => setError(message(err)));
   }, []);
@@ -32,7 +39,8 @@ export function DashboardPage({ session, onLogout }: { session: Session; onLogou
   useEffect(() => {
     setLoading(true);
     setError("");
-    api.posts({ clientId, view })
+    api
+      .posts({ clientId, view })
       .then((response) => setPosts(response.posts))
       .catch((err) => setError(message(err)))
       .finally(() => setLoading(false));
@@ -42,11 +50,18 @@ export function DashboardPage({ session, onLogout }: { session: Session; onLogou
     <div className="min-h-screen bg-background text-foreground">
       <AppHeader session={session} onLogout={onLogout} />
       <main className="mx-auto w-[min(1320px,92vw)] py-10 sm:py-14">
-        <Link className="inline-flex h-11 items-center rounded-md border border-border px-4 text-sm font-semibold hover:bg-secondary" to="/clientes">
+        <Link
+          className="inline-flex h-11 items-center rounded-md border border-border px-4 text-sm font-semibold hover:bg-secondary"
+          to="/clientes"
+        >
           Gerenciar clientes
         </Link>
         <section className="my-8 space-y-4" aria-label="Filas do painel">
-          <div className="flex flex-wrap gap-2" role="tablist" aria-label="Visões">
+          <div
+            className="flex flex-wrap gap-2"
+            role="tablist"
+            aria-label="Visões"
+          >
             {views.map((item) => (
               <button
                 key={item.value}
@@ -68,12 +83,32 @@ export function DashboardPage({ session, onLogout }: { session: Session; onLogou
               onChange={(event) => setClientId(event.target.value)}
             >
               <option value="">Todos os clientes</option>
-              {clients.map((client) => <option value={client.id} key={client.id}>{client.name}</option>)}
+              {clients.map((client) => (
+                <option value={client.id} key={client.id}>
+                  {client.name}
+                </option>
+              ))}
             </select>
           </label>
         </section>
-        {error && <div className="mb-5"><ErrorNotice>{error}</ErrorNotice></div>}
-        {loading ? <Loading label="Buscando entregas" compact /> : <PostList posts={posts} onDeleted={(deleted) => setPosts((current) => current.filter((post) => post.id !== deleted.id))} />}
+        {error && (
+          <div className="mb-5">
+            <ErrorNotice>{error}</ErrorNotice>
+          </div>
+        )}
+        {loading ? (
+          <Loading label="Buscando entregas" compact />
+        ) : (
+          <PostList
+            canEdit={session.workspace.canWrite}
+            posts={posts}
+            onDeleted={(deleted) =>
+              setPosts((current) =>
+                current.filter((post) => post.id !== deleted.id),
+              )
+            }
+          />
+        )}
       </main>
     </div>
   );

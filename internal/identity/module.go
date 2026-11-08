@@ -15,9 +15,10 @@ import (
 )
 
 type Tenant struct {
-	ID   string `json:"id"`
-	Name string `json:"nome"`
-	Role string `json:"role"`
+	CanWrite bool   `json:"canWrite"`
+	ID       string `json:"id"`
+	Name     string `json:"nome"`
+	Role     string `json:"role"`
 }
 
 type User struct {

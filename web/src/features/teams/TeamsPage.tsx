@@ -164,6 +164,11 @@ export function TeamsPage() {
                   </p>
                 )}
               </>
+            ) : account && account.ownedTeams > 0 ? (
+              <p className="mt-3 text-sm text-muted-foreground">
+                Seu plano não está ativo. Seus times continuam disponíveis para
+                consulta.
+              </p>
             ) : (
               <p className="mt-3 text-sm text-muted-foreground">
                 Conta convidada gratuita. Você pode revisar e colaborar nos
@@ -209,7 +214,9 @@ export function TeamsPage() {
                 </h2>
                 {selected.role !== "reviewer" && (
                   <Link to="/" className="text-sm text-primary underline">
-                    Gerenciar entregas →
+                    {session.workspace.canWrite
+                      ? "Gerenciar entregas →"
+                      : "Consultar entregas →"}
                   </Link>
                 )}
               </div>
@@ -228,22 +235,26 @@ export function TeamsPage() {
                       </p>
                       <p className="text-sm text-muted-foreground">{m.email}</p>
                     </div>
-                    {selected.role === "owner" && m.role !== "owner" && (
-                      <Button
-                        variant="outline"
-                        disabled={busy}
-                        onClick={() => {
-                          if (window.confirm(`Remover ${m.name} deste time?`))
-                            void act(() => teamsApi.remove(selected.id, m.id));
-                        }}
-                      >
-                        Remover
-                      </Button>
-                    )}
+                    {selected.role === "owner" &&
+                      session.workspace.canWrite &&
+                      m.role !== "owner" && (
+                        <Button
+                          variant="outline"
+                          disabled={busy}
+                          onClick={() => {
+                            if (window.confirm(`Remover ${m.name} deste time?`))
+                              void act(() =>
+                                teamsApi.remove(selected.id, m.id),
+                              );
+                          }}
+                        >
+                          Remover
+                        </Button>
+                      )}
                   </li>
                 ))}
               </ul>
-              {selected.role === "owner" && (
+              {selected.role === "owner" && session.workspace.canWrite && (
                 <>
                   <form
                     className="mt-5 grid items-end gap-3 rounded-lg border border-border p-4 sm:grid-cols-[1fr_auto_auto]"

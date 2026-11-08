@@ -51,6 +51,7 @@ export function ClientsPage({
             </p>
           </div>
           <Button
+            disabled={!session.workspace.canWrite}
             className="w-full sm:w-auto"
             onClick={() => setDialogOpen(true)}
           >
@@ -82,7 +83,10 @@ export function ClientsPage({
             <p className="mb-6 mt-2 text-muted-foreground">
               Cadastre o primeiro cliente para começar a organizar as entregas.
             </p>
-            <Button onClick={() => setDialogOpen(true)}>
+            <Button
+              disabled={!session.workspace.canWrite}
+              onClick={() => setDialogOpen(true)}
+            >
               Cadastrar cliente
             </Button>
           </section>

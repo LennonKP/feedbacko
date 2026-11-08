@@ -87,6 +87,7 @@ export interface Session {
     id: string;
     name: string;
     role: "owner" | "creator" | "reviewer";
+    canWrite: boolean;
   };
 }
 

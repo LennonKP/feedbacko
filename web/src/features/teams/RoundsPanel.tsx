@@ -78,7 +78,7 @@ export function RoundsPanel({
     }
   }
   const current = rounds.find((r) => r.id === selected) ?? rounds[0];
-  const active = !!current && !current.closedAt;
+  const active = !!current && !current.closedAt && session.workspace.canWrite;
   const required = current?.participants.some(
     (p) => p.id === session.user.id && p.required && p.active,
   );

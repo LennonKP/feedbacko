@@ -13,3 +13,6 @@ infra/terraform/*.tfstate.*
 infra/terraform/terraform.auto.tfvars
 
 .playwright-mcp/
+
+web/test-results/
+web/playwright-report/

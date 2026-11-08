@@ -6,6 +6,10 @@ Em `/times`, cada pessoa acessa os times de que participa. Quem possui plano pod
 
 Veja [configuração, regras de acesso, APIs e limitações](docs/TEAMS_OPERATIONS.md). A carteira e o painel editorial existentes continuam disponíveis aos criadores. Áreas públicas antigas continuam atendendo apenas entregas que ainda não passaram para rodadas autenticadas.
 
+## Explorar com cenários prontos
+
+Execute `make demo` e abra [localhost:5173](http://localhost:5173). A demonstração usa dados fictícios e infraestrutura separada. Contas, senha, caixa de e-mail e roteiro de avaliação estão em [docs/DEMO.md](docs/DEMO.md).
+
 ## Rodar localmente
 
 Requisitos: Go 1.25+, Node.js 22+, pnpm 12+, Docker com Compose e `make`.

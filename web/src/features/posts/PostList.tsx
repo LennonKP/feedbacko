@@ -17,8 +17,10 @@ import {
 export function PostList({
   posts,
   onDeleted,
+  canEdit = true,
 }: {
   posts: Post[];
+  canEdit?: boolean;
   onDeleted?: (post: Post) => void;
 }) {
   const [selected, setSelected] = useState<Post | null>(null);
@@ -127,9 +129,12 @@ export function PostList({
               params={{ postId: post.id }}
             >
               <Pencil className="size-3.5" />
-              {post.status === "draft" ? "Editar entrega" : "Ver entrega"}
+              {canEdit && post.status === "draft"
+                ? "Editar entrega"
+                : "Ver entrega"}
             </Link>
             <Button
+              disabled={!canEdit}
               variant="ghost"
               size="sm"
               className="text-destructive-foreground hover:bg-destructive"

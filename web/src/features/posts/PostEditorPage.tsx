@@ -70,7 +70,7 @@ export function PostEditorPage({
       </div>
     );
 
-  const draft = post.status === "draft";
+  const draft = post.status === "draft" && session.workspace.canWrite;
 
   return (
     <div className="min-h-screen bg-background text-foreground">
@@ -102,6 +102,15 @@ export function PostEditorPage({
           </div>
         </header>
 
+        {!session.workspace.canWrite && (
+          <p
+            role="status"
+            className="mt-6 rounded-lg border border-border p-4 text-muted-foreground"
+          >
+            Este time está disponível somente para consulta enquanto o plano não
+            estiver ativo.
+          </p>
+        )}
         {error && (
           <div className="mt-6">
             <ErrorNotice>{error}</ErrorNotice>
@@ -213,7 +222,7 @@ export function PostEditorPage({
           postId={post.id}
           cycle={post.cycle}
           session={session}
-          canEdit
+          canEdit={session.workspace.canWrite}
           onChanged={() => {
             void api
               .post(postId)

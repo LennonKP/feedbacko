@@ -114,7 +114,10 @@ export function ClientPostsPage({
                 {client.name}
               </h1>
               <div className="flex w-full flex-col gap-3 sm:w-auto">
-                <Button onClick={() => setDialogOpen(true)}>
+                <Button
+                  disabled={!session.workspace.canWrite}
+                  onClick={() => setDialogOpen(true)}
+                >
                   Nova entrega <Plus />
                 </Button>
                 <Link to="/times" className="text-sm text-primary underline">
@@ -122,12 +125,17 @@ export function ClientPostsPage({
                 </Link>
                 <div className="grid grid-cols-2 gap-3">
                   <Button
+                    disabled={!session.workspace.canWrite}
                     variant="outline"
                     onClick={() => setEditClientOpen(true)}
                   >
                     <Pencil className="size-4" /> Editar
                   </Button>
                   <Button
+                    disabled={
+                      !session.workspace.canWrite ||
+                      session.workspace.role !== "owner"
+                    }
                     variant="outline"
                     className="border-destructive/60 text-destructive-foreground hover:bg-destructive"
                     onClick={() => setDeleteClientOpen(true)}
@@ -146,6 +154,7 @@ export function ClientPostsPage({
               <Loading label="Buscando posts" compact />
             ) : (
               <PostList
+                canEdit={session.workspace.canWrite}
                 posts={posts}
                 onDeleted={(post) => {
                   setPosts((current) =>

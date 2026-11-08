@@ -39,7 +39,7 @@ func canonicalValue(value any) any {
 	case domain.Client:
 		return map[string]any{"id": item.ID, "name": item.Name, "contact": item.Contact, "postCount": item.PostCount, "createdAt": item.CreatedAt}
 	case identity.Session:
-		return map[string]any{"user": map[string]any{"id": item.User.ID, "name": item.User.Name, "email": item.User.Email}, "workspace": map[string]any{"id": item.Tenant.ID, "name": item.Tenant.Name, "role": item.Tenant.Role}}
+		return map[string]any{"user": map[string]any{"id": item.User.ID, "name": item.User.Name, "email": item.User.Email}, "workspace": map[string]any{"id": item.Tenant.ID, "name": item.Tenant.Name, "role": item.Tenant.Role, "canWrite": item.Tenant.CanWrite}}
 	case []domain.Client:
 		result := make([]any, len(item))
 		for i := range item {

@@ -35,7 +35,7 @@ func (r *IdentityRepository) AccountByMembership(ctx context.Context, userID, te
 }
 
 const accountSelect = `
-	SELECT u.id::text, COALESCE(t.id::text,''), u.name, u.email, u.password_hash, COALESCE(t.name,''), COALESCE(tm.role,'')
+	SELECT u.id::text, COALESCE(t.id::text,''), u.name, u.email, u.password_hash, COALESCE(t.name,''), COALESCE(tm.role,''), EXISTS(SELECT 1 FROM subscriptions s WHERE s.user_id=t.owner_id AND s.starts_at<=now() AND(s.ends_at IS NULL OR s.ends_at>now()))
 	FROM users u
 	LEFT JOIN tenant_members tm ON tm.user_id = u.id
 	LEFT JOIN tenants t ON t.id = tm.tenant_id
@@ -51,6 +51,7 @@ func scanAccount(row pgx.Row) (identity.Account, error) {
 		&account.PasswordHash,
 		&account.Tenant.Name,
 		&account.Tenant.Role,
+		&account.Tenant.CanWrite,
 	)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return identity.Account{}, identity.ErrAccountNotFound

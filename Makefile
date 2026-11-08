@@ -80,3 +80,32 @@ clean: ## Remove somente artefatos locais de build
 
 _infra-up:
 	docker compose up -d
+
+# Isolated, fictional demo data. These values never use .env.deploy or production.
+DEMO_DATABASE_URL := postgres://feedbacko:feedbacko-demo-only@127.0.0.1:55432/feedbacko_demo?sslmode=disable
+DEMO_RUNTIME_ENV = DATABASE_URL='$(DEMO_DATABASE_URL)' JWT_SECRET=feedbacko-local-demo-secret-with-32-characters WEB_ORIGIN=http://localhost:5173 ADDR=127.0.0.1:8080 PROXY_SECRET= S3_ENDPOINT=http://127.0.0.1:19000 S3_ACCESS_KEY=feedbacko S3_SECRET_KEY=feedbacko-demo-only S3_BUCKET=feedbacko-demo S3_REGION=us-east-1 SMTP_ADDR=127.0.0.1:11025 SMTP_FROM='Feedbacko Demo <convites@feedbacko.test>' SMTP_USER= SMTP_PASSWORD=
+
+.PHONY: demo demo-infra demo-seed demo-stop demo-reset
+
+demo-infra: ## Inicia banco, arquivos e caixa de e-mail isolados para demonstração
+	docker compose --progress plain -f compose.demo.yaml up -d --wait
+
+demo-seed: demo-infra ## Aplica migrations e cria cenários fictícios sem apagar alterações
+	DATABASE_URL='$(DEMO_DATABASE_URL)' GOCACHE=$(GOCACHE) go run ./cmd/migrate
+	DEMO_DATABASE_URL='$(DEMO_DATABASE_URL)' GOCACHE=$(GOCACHE) go run ./cmd/seed-demo
+
+demo: demo-seed ## Abre a demonstração em http://localhost:5173 (e-mails em :18025)
+	mkdir -p bin
+	GOCACHE=$(GOCACHE) go build -buildvcs=false -o bin/feedbacko-demo ./cmd/api
+	@set -m; \
+	$(DEMO_RUNTIME_ENV) bin/feedbacko-demo & demo_api_pid=$$!; \
+	(cd web && FEEDBACKO_API_TARGET=http://127.0.0.1:8080 exec node node_modules/vite/bin/vite.js --host 127.0.0.1 --port 5173 --strictPort) & demo_web_pid=$$!; \
+	trap 'kill $$demo_api_pid $$demo_web_pid 2>/dev/null || true' EXIT INT TERM; \
+	wait -n $$demo_api_pid $$demo_web_pid
+
+demo-stop: ## Para os containers de demonstração, preservando os cenários
+	docker compose -f compose.demo.yaml stop
+
+demo-reset: ## Apaga SOMENTE os volumes de demonstração e recria os cenários
+	docker compose -f compose.demo.yaml down --volumes
+	$(MAKE) demo-seed

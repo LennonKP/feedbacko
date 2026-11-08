@@ -19,7 +19,7 @@ func NewIdentityRepository() *IdentityRepository {
 	if err != nil {
 		panic(err)
 	}
-	tenant := identity.Tenant{ID: "00000000-0000-4000-8000-000000000001", Name: "Estúdio de Teste", Role: "owner"}
+	tenant := identity.Tenant{ID: "00000000-0000-4000-8000-000000000001", Name: "Estúdio de Teste", Role: "owner", CanWrite: true}
 	return &IdentityRepository{account: identity.Account{
 		User: identity.User{
 			ID:       "00000000-0000-4000-8000-000000000002",

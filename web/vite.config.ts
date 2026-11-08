@@ -11,6 +11,7 @@ export default defineConfig(({ mode }) => {
     },
     server: {
       port: 5173,
+      watch: { ignored: ["**/playwright-report/**", "**/test-results/**"] },
       proxy: {
         "/api": {
           target: env.FEEDBACKO_API_TARGET || "http://localhost:8080",
