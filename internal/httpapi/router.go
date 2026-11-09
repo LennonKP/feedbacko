@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"feedbacko/internal/application"
+	"feedbacko/internal/billing"
 	"feedbacko/internal/collaboration"
 	"feedbacko/internal/identity"
 )
@@ -16,6 +17,7 @@ type contextKey string
 const claimsKey contextKey = "claims"
 
 type Handler struct {
+	billing       *billing.Service
 	collaboration *collaboration.Service
 	identity      Identity
 	editorial     application.UseCases
@@ -91,6 +93,9 @@ func (h *Handler) Routes() http.Handler {
 	if h.collaboration != nil {
 		h.collaborationRoutes(mux)
 	}
+	if h.billing != nil {
+		h.billingRoutes(mux)
+	}
 	return h.middleware(mux)
 }
 
@@ -100,7 +105,7 @@ func (h *Handler) middleware(next http.Handler) http.Handler {
 		w.Header().Set("X-Content-Type-Options", "nosniff")
 		w.Header().Set("X-Frame-Options", "DENY")
 		w.Header().Set("Referrer-Policy", "same-origin")
-		if r.URL.Path != "/api/health" && h.proxySecret != "" && !sameSecret(r.Header.Get("X-Feedbacko-Proxy"), h.proxySecret) {
+		if r.URL.Path != "/api/health" && r.URL.Path != "/api/billing/webhook" && h.proxySecret != "" && !sameSecret(r.Header.Get("X-Feedbacko-Proxy"), h.proxySecret) {
 			fail(w, http.StatusForbidden, "Acesso à API não autorizado.")
 			return
 		}

@@ -5,12 +5,14 @@ import (
 	"log"
 	"net/http"
 	"os"
+	"strings"
 	"time"
 
 	mailadapter "feedbacko/internal/adapters/mail"
 	"feedbacko/internal/adapters/objectstore"
 	"feedbacko/internal/adapters/postgres"
 	"feedbacko/internal/application"
+	"feedbacko/internal/billing"
 	"feedbacko/internal/collaboration"
 	"feedbacko/internal/httpapi"
 	"feedbacko/internal/identity"
@@ -59,6 +61,13 @@ func main() {
 		env("PROXY_SECRET", ""),
 	)
 
+	billingService := &billing.Service{Pool: pool, Provider: &billing.Provider{Token: os.Getenv("MERCADOPAGO_ACCESS_TOKEN")}, WebOrigin: strings.TrimRight(env("WEB_ORIGIN", "http://localhost:5173"), "/"), Secret: os.Getenv("MERCADOPAGO_WEBHOOK_SECRET")}
+	if billingService.Enabled() {
+		go billingService.Run(context.Background())
+	} else {
+		log.Print("Mercado Pago não configurado: checkout desabilitado")
+	}
+	app.WithBilling(billingService)
 	server := &http.Server{
 		Addr:              addr,
 		Handler:           app.WithCollaboration(collaborationService).Routes(),

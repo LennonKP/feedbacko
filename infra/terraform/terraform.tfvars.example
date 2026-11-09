@@ -6,3 +6,6 @@ s3_endpoint    = "https://ACCOUNT_ID.r2.cloudflarestorage.com"
 s3_bucket      = "feedbacko"
 deploy_runtime = false
 max_instances  = 3
+
+# Habilitar só depois de inserir versões dos secrets Mercado Pago.
+enable_billing = false

@@ -78,6 +78,10 @@ Antes de aplicar, use `terraform -chdir=infra/terraform plan` quando houver
 mudança de infraestrutura. Migrations devem ser compatíveis com a revisão
 anterior durante a troca gradual do Cloud Run.
 
+## Assinaturas
+
+A configuração opcional `enable_billing=true` injeta os secrets do Mercado Pago e cria a reconciliação agendada para funcionar mesmo com escala a zero. Preencha os secrets e aplique a migration de cobrança antes de habilitar. Veja [MERCADOPAGO.md](MERCADOPAGO.md) para configuração, homologação e operação.
+
 ## Diagnóstico essencial
 
 ```bash

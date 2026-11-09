@@ -15,6 +15,8 @@ S3_ACCESS_KEY ?= feedbacko
 S3_SECRET_KEY ?= feedbacko-local-secret
 S3_REGION ?= us-east-1
 
+export MERCADOPAGO_ACCESS_TOKEN MERCADOPAGO_WEBHOOK_SECRET
+
 export SMTP_ADDR SMTP_FROM SMTP_USER SMTP_PASSWORD
 
 export JWT_SECRET WEB_ORIGIN POSTGRES_DB POSTGRES_USER POSTGRES_PASSWORD DATABASE_URL S3_ENDPOINT S3_BUCKET S3_ACCESS_KEY S3_SECRET_KEY S3_REGION
@@ -83,7 +85,7 @@ _infra-up:
 
 # Isolated, fictional demo data. These values never use .env.deploy or production.
 DEMO_DATABASE_URL := postgres://feedbacko:feedbacko-demo-only@127.0.0.1:55432/feedbacko_demo?sslmode=disable
-DEMO_RUNTIME_ENV = DATABASE_URL='$(DEMO_DATABASE_URL)' JWT_SECRET=feedbacko-local-demo-secret-with-32-characters WEB_ORIGIN=http://localhost:5173 ADDR=127.0.0.1:8080 PROXY_SECRET= S3_ENDPOINT=http://127.0.0.1:19000 S3_ACCESS_KEY=feedbacko S3_SECRET_KEY=feedbacko-demo-only S3_BUCKET=feedbacko-demo S3_REGION=us-east-1 SMTP_ADDR=127.0.0.1:11025 SMTP_FROM='Feedbacko Demo <convites@feedbacko.test>' SMTP_USER= SMTP_PASSWORD=
+DEMO_RUNTIME_ENV = MERCADOPAGO_ACCESS_TOKEN= MERCADOPAGO_WEBHOOK_SECRET= DATABASE_URL='$(DEMO_DATABASE_URL)' JWT_SECRET=feedbacko-local-demo-secret-with-32-characters WEB_ORIGIN=http://localhost:5173 ADDR=127.0.0.1:8080 PROXY_SECRET= S3_ENDPOINT=http://127.0.0.1:19000 S3_ACCESS_KEY=feedbacko S3_SECRET_KEY=feedbacko-demo-only S3_BUCKET=feedbacko-demo S3_REGION=us-east-1 SMTP_ADDR=127.0.0.1:11025 SMTP_FROM='Feedbacko Demo <convites@feedbacko.test>' SMTP_USER= SMTP_PASSWORD=
 
 .PHONY: demo demo-infra demo-seed demo-stop demo-reset
 

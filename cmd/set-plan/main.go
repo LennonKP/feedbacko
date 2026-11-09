@@ -1,4 +1,4 @@
-// set-plan grants administrative access while commercial checkout is not configured.
+// set-plan grants administrative access without charging or cancelling a provider subscription.
 package main
 
 import (
@@ -37,7 +37,7 @@ func main() {
 	if plan == "none" {
 		_, err = pool.Exec(ctx, `DELETE FROM subscriptions WHERE user_id=$1`, user)
 	} else {
-		_, err = pool.Exec(ctx, `INSERT INTO subscriptions(user_id,plan_code,ends_at) VALUES($1,$2,$3) ON CONFLICT(user_id) DO UPDATE SET plan_code=EXCLUDED.plan_code,starts_at=now(),ends_at=EXCLUDED.ends_at`, user, plan, end)
+		_, err = pool.Exec(ctx, `INSERT INTO subscriptions(user_id,plan_code,ends_at) VALUES($1,$2,$3) ON CONFLICT(user_id) DO UPDATE SET plan_code=EXCLUDED.plan_code,starts_at=now(),ends_at=EXCLUDED.ends_at,billing_id=NULL`, user, plan, end)
 	}
 	if err != nil {
 		log.Fatal(err)

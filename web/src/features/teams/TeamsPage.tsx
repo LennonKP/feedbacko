@@ -14,6 +14,8 @@ import {
   type Member,
   type Invitation,
 } from "./api";
+import { BillingPanel } from "./BillingPanel";
+import { api } from "../../shared/api";
 import { RoundsPanel } from "./RoundsPanel";
 export function TeamsPage() {
   const { session, setSession } = useSession();
@@ -172,10 +174,17 @@ export function TeamsPage() {
             ) : (
               <p className="mt-3 text-sm text-muted-foreground">
                 Conta convidada gratuita. Você pode revisar e colaborar nos
-                times que convidarem você. A contratação de planos ainda é feita
-                com o administrador.
+                times que convidarem você. Assine um plano para criar seus
+                próprios times.
               </p>
             )}
+            <BillingPanel
+              hasPlan={!!account?.plan}
+              onChange={async () => {
+                await refresh();
+                setSession(await api.session());
+              }}
+            />
             {account?.canCreate && (
               <form
                 className="mt-5 grid gap-3"

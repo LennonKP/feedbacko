@@ -115,3 +115,5 @@ um toast Shadcn/Sonner.
 make test
 make build
 ```
+
+A assinatura inicial custa R$ 50/mês, com convidados gratuitos e sem cotas comerciais de times, participantes ou entregas. Consulte [configuração e testes do Mercado Pago](docs/MERCADOPAGO.md).

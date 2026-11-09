@@ -6,7 +6,7 @@ Os nomes, limites comerciais e escolhas marcadas como proposta ainda podem mudar
 
 ## Atualização de direção — 08/11/2026
 
-Decisão para o lançamento inicial: não aplicar cotas comerciais de times, participantes, entregas ou armazenamento. Um plano ativo continua permitindo criar times; convidados continuam gratuitos. As hipóteses de limites e cobrança por colaboradores abaixo ficam como histórico, não como requisitos de implementação. Preços e checkout do Mercado Pago serão discutidos antes da integração; serviço de e-mail de produção ainda precisa ser escolhido e configurado.
+Decisão para o lançamento inicial: não aplicar cotas comerciais de times, participantes, entregas ou armazenamento. Um plano ativo continua permitindo criar times; convidados continuam gratuitos. As hipóteses de limites e cobrança por colaboradores abaixo ficam como histórico, não como requisitos de implementação. Decisão comercial posterior: plano único de R$ 50/mês com checkout recorrente Mercado Pago, documentado em [MERCADOPAGO.md](MERCADOPAGO.md). Serviço de e-mail de produção ainda precisa ser escolhido e configurado.
 
 ## 1. Direção confirmada
 

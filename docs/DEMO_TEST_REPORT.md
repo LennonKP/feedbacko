@@ -43,3 +43,7 @@ Dois seletores da primeira versão dos testes foram corrigidos: “Aprovadas” 
 A verificação cobre os fluxos acima em Chromium desktop e emulação de celular. Não inclui cobrança Mercado Pago, serviço de e-mail externo, outros motores de navegador ou ensaio de carga. Vídeos, limites máximos de upload e todas as combinações de falha de rede não foram exercitados nesta suíte visual. O fluxo de envio testado usa SMTP real para a caixa local, sem mensagens para destinatários externos.
 
 O roteiro de uso e as contas estão em [DEMO.md](DEMO.md). O relatório HTML e os screenshots são gerados em `web/playwright-report` e `web/test-results`, ignorados pelo Git.
+
+## Cobrança mensal
+
+A suíte foi ampliada para 24 cenários aprovados (12 por projeto: Chromium desktop e emulação Pixel 7). Os dez novos casos verificam preço de R$ 50/mês, checkout hospedado simulado, retorno sem ativação indevida, espera por pagamento, atualização manual, cancelamento com período pago preservado, nova contratação após vencimento e indisponibilidade sem credenciais. As respostas de cobrança são simuladas no Playwright; os testes Go usam protocolo HTTP simulado e PostgreSQL real em schemas temporários. Não foi realizado pagamento na conta do Mercado Pago. Veja [operação e testes de cobrança](MERCADOPAGO.md).

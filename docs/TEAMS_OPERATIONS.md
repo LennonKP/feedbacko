@@ -27,7 +27,7 @@ ACCOUNT_EMAIL=designer@example.com PLAN_CODE=individual go run ./cmd/set-plan
 
 `PLAN_CODE` aceita `individual`, `studio` e `none`. `PLAN_ENDS_AT`, opcional, aceita data futura RFC3339. Nenhum comando efetua cobrança. Nesta fase, os planos não impõem cotas comerciais de times, participantes, entregas ou armazenamento. Individual e Estúdio permanecem como identificadores provisórios, sem diferença de capacidade; nomes e preços ainda precisam ser definidos. O catálogo está na tabela `plans`. Os limites técnicos de upload e os controles operacionais de convites permanecem.
 
-Assinatura ausente/expirada bloqueia criação e mutações nos times sustentados por ela, mantendo consulta. A remoção administrativa do plano não apaga arquivos ou membros. Não há carência comercial automatizada nem checkout nesta versão.
+Assinatura ausente/expirada bloqueia criação e mutações nos times sustentados por ela, mantendo consulta. A remoção administrativa do plano não apaga arquivos ou membros. Não há carência comercial automatizada. O checkout mensal de R$ 50 e a operação do Mercado Pago estão descritos em [MERCADOPAGO.md](MERCADOPAGO.md).
 
 ### Caixa de e-mail de teste
 
