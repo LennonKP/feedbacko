@@ -79,3 +79,5 @@ Playwright cobre desktop e celular: preço, redirecionamento a checkout simulado
 - [Consulta de faturas](https://www.mercadopago.com.br/developers/pt/reference/online-payments/subscriptions/authorized-payment-search/get)
 - [Agendamento de Cloud Run Jobs](https://docs.cloud.google.com/run/docs/execute/jobs-on-schedule)
 - [Atualização/cancelamento de assinatura](https://www.mercadopago.com.br/developers/pt/reference/online-payments/subscriptions/update-preapproval/put)
+
+Para acessar a interface por `http://localhost:5173` enquanto `WEB_ORIGIN` aponta para um túnel HTTPS, configure `ADDITIONAL_WEB_ORIGIN=http://localhost:5173` apenas no processo de desenvolvimento. A permissão usa correspondência exata de origem. Não é necessário habilitá-la em produção.

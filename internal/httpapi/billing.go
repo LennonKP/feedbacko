@@ -13,7 +13,7 @@ func (h *Handler) billingRoutes(mux *http.ServeMux) {
 	member := func(pattern string, fn http.HandlerFunc) {
 		mux.Handle(pattern, english(h.memberAuth(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			w.Header().Set("Cache-Control", "no-store")
-			if r.Method != "GET" && r.Header.Get("Origin") != "" && r.Header.Get("Origin") != h.webOrigin {
+			if r.Method != "GET" && r.Header.Get("Origin") != "" && !h.allowedOrigin(r.Header.Get("Origin")) {
 				fail(w, 403, "Origem não autorizada.")
 				return
 			}

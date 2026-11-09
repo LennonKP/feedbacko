@@ -67,7 +67,7 @@ func main() {
 	} else {
 		log.Print("Mercado Pago não configurado: checkout desabilitado")
 	}
-	app.WithBilling(billingService)
+	app.WithBilling(billingService).WithAdditionalWebOrigin(os.Getenv("ADDITIONAL_WEB_ORIGIN"))
 	server := &http.Server{
 		Addr:              addr,
 		Handler:           app.WithCollaboration(collaborationService).Routes(),

@@ -17,15 +17,16 @@ type contextKey string
 const claimsKey contextKey = "claims"
 
 type Handler struct {
-	billing       *billing.Service
-	collaboration *collaboration.Service
-	identity      Identity
-	editorial     application.UseCases
-	categories    application.CategoryUseCases
-	media         application.MediaUseCases
-	webOrigin     string
-	proxySecret   string
-	secureCookie  bool
+	additionalWebOrigin string
+	billing             *billing.Service
+	collaboration       *collaboration.Service
+	identity            Identity
+	editorial           application.UseCases
+	categories          application.CategoryUseCases
+	media               application.MediaUseCases
+	webOrigin           string
+	proxySecret         string
+	secureCookie        bool
 }
 
 type Identity interface {
@@ -109,7 +110,7 @@ func (h *Handler) middleware(next http.Handler) http.Handler {
 			fail(w, http.StatusForbidden, "Acesso à API não autorizado.")
 			return
 		}
-		if origin := r.Header.Get("Origin"); origin == h.webOrigin {
+		if origin := r.Header.Get("Origin"); h.allowedOrigin(origin) {
 			w.Header().Set("Access-Control-Allow-Origin", origin)
 			w.Header().Set("Access-Control-Allow-Credentials", "true")
 			w.Header().Set("Access-Control-Allow-Headers", "Content-Type, X-Feedbacko-Team")
@@ -197,4 +198,13 @@ func (h *Handler) optionalSession(r *http.Request) (identity.Session, bool) {
 	}
 	session, err := h.identity.Session(r.Context(), cookie.Value)
 	return session, err == nil
+}
+
+// WithAdditionalWebOrigin permits an explicitly configured development UI origin.
+func (h *Handler) WithAdditionalWebOrigin(origin string) *Handler {
+	h.additionalWebOrigin = strings.TrimRight(origin, "/")
+	return h
+}
+func (h *Handler) allowedOrigin(origin string) bool {
+	return origin != "" && (origin == h.webOrigin || (h.additionalWebOrigin != "" && origin == h.additionalWebOrigin))
 }

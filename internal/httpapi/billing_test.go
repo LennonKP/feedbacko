@@ -67,3 +67,27 @@ func TestBillingRoutesRequireAccountAndSameOrigin(t *testing.T) {
 		t.Fatal(w.Code)
 	}
 }
+
+func TestBillingExplicitAdditionalOrigin(t *testing.T) {
+	handler := testHandler().WithBilling(&billing.Service{}).WithAdditionalWebOrigin("https://preview.example").Routes()
+	cookie := login(t, handler)
+	r := httptest.NewRequest("POST", "/api/billing/checkout", nil)
+	r.AddCookie(cookie)
+	r.Header.Set("Origin", "https://preview.example")
+	w := httptest.NewRecorder()
+	handler.ServeHTTP(w, r)
+	if w.Code != 503 {
+		t.Fatalf("configured origin rejected: %d", w.Code)
+	}
+	if w.Header().Get("Access-Control-Allow-Origin") != "https://preview.example" {
+		t.Fatal("missing explicit CORS origin")
+	}
+	r = httptest.NewRequest("POST", "/api/billing/checkout", nil)
+	r.AddCookie(cookie)
+	r.Header.Set("Origin", "https://preview.example.evil.test")
+	w = httptest.NewRecorder()
+	handler.ServeHTTP(w, r)
+	if w.Code != 403 {
+		t.Fatal("unconfigured origin allowed", w.Code)
+	}
+}
