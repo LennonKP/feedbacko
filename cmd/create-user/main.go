@@ -58,10 +58,10 @@ func main() {
 		SELECT id::text FROM inserted`, input.name, input.email, hash).Scan(&userID); err != nil {
 		log.Fatal(err)
 	}
-	// A interface atual entra diretamente em um tenant. Até existir um seletor
-	// de espaços, uma conta deve possuir exatamente um vínculo.
-	if _, err := tx.Exec(ctx, `DELETE FROM tenant_members WHERE user_id = $1 AND tenant_id <> $2`, userID, tenantID); err != nil {
-		log.Fatal(err)
+	// Preserve memberships in other teams when rotating an account password.
+	result, err := tx.Exec(ctx, `UPDATE tenants SET owner_id=$1 WHERE id=$2 AND(owner_id IS NULL OR owner_id=$1)`, userID, tenantID)
+	if err != nil || result.RowsAffected() != 1 {
+		log.Fatal("este time já possui outro dono; use o fluxo de convite")
 	}
 	if _, err := tx.Exec(ctx, `
 		INSERT INTO tenant_members (tenant_id, user_id, role) VALUES ($1, $2, 'owner')

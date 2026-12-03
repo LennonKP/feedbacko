@@ -58,13 +58,13 @@ export function LoginPage({
             <Brand />
           </div>
           <span className="font-mono text-label tracking-label text-primary">
-            ÁREA DO CRIADOR
+            ESPAÇO DE REVISÃO
           </span>
           <h2 className="mt-4 font-display text-4xl font-bold tracking-tight">
-            Que bom ter você aqui.
+            Entre no Feedbacko
           </h2>
           <p className="mb-8 mt-2 text-muted-foreground">
-            Entre para acompanhar suas entregas.
+            Acompanhe entregas, comentários e aprovações dos seus times.
           </p>
           <form
             className="flex flex-col gap-5"

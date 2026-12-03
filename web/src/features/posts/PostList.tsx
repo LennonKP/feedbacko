@@ -17,8 +17,10 @@ import {
 export function PostList({
   posts,
   onDeleted,
+  canEdit = true,
 }: {
   posts: Post[];
+  canEdit?: boolean;
   onDeleted?: (post: Post) => void;
 }) {
   const [selected, setSelected] = useState<Post | null>(null);
@@ -84,6 +86,7 @@ export function PostList({
               className={`inline-flex items-center gap-2 rounded-full border px-2 py-1 font-mono text-caption uppercase tracking-wider ${statusClasses[post.status]}`}
             >
               <i className="size-1.5 rounded-full bg-current" />
+              {post.cycle === "closed" ? "Fechada · " : ""}
               {statusText[post.status]}
             </span>
             <p className="mt-3 font-mono text-caption uppercase tracking-wider text-primary">
@@ -97,7 +100,8 @@ export function PostList({
                 {post.categoryName}
               </span>
               <span>
-                {post.pieces.length} {post.pieces.length === 1 ? "peça" : "peças"}
+                {post.pieces.length}{" "}
+                {post.pieces.length === 1 ? "peça" : "peças"}
               </span>
             </div>
           </div>
@@ -125,9 +129,12 @@ export function PostList({
               params={{ postId: post.id }}
             >
               <Pencil className="size-3.5" />
-              {post.status === "draft" ? "Editar entrega" : "Ver entrega"}
+              {canEdit && post.status === "draft"
+                ? "Editar entrega"
+                : "Ver entrega"}
             </Link>
             <Button
+              disabled={!canEdit}
               variant="ghost"
               size="sm"
               className="text-destructive-foreground hover:bg-destructive"

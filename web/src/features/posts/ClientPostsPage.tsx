@@ -5,14 +5,10 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { api } from "../../shared/api";
 import { DeleteConfirmationDialog } from "../../shared/DeleteConfirmationDialog";
-import type {
-  Client,
-  Post,
-  Session,
-} from "../../shared/types";
+import type { Client, Post, Session } from "../../shared/types";
 import { Arrow, ErrorNotice, Loading, message, Plus } from "../../shared/ui";
 import { AppHeader } from "../layout/AppHeader";
-import { ClientShareButton } from "../clients/ClientShareButton";
+
 import { ClientDialog } from "../clients/ClientDialog";
 import { PostDialog } from "./PostDialog";
 import { PostList } from "./PostList";
@@ -60,12 +56,12 @@ export function ClientPostsPage({
 
   function postCreated(post: Post) {
     setPosts((current) =>
-      [...current, post].sort((a, b) => a.deliveryAt.localeCompare(b.deliveryAt)),
+      [...current, post].sort((a, b) =>
+        a.deliveryAt.localeCompare(b.deliveryAt),
+      ),
     );
     setClient((current) =>
-      current
-        ? { ...current, postCount: current.postCount + 1 }
-        : current,
+      current ? { ...current, postCount: current.postCount + 1 } : current,
     );
     setDialogOpen(false);
   }
@@ -118,21 +114,28 @@ export function ClientPostsPage({
                 {client.name}
               </h1>
               <div className="flex w-full flex-col gap-3 sm:w-auto">
-                <Button onClick={() => setDialogOpen(true)}>
+                <Button
+                  disabled={!session.workspace.canWrite}
+                  onClick={() => setDialogOpen(true)}
+                >
                   Nova entrega <Plus />
                 </Button>
-                <ClientShareButton
-                  clientId={client.id}
-                  clientName={client.name}
-                />
+                <Link to="/times" className="text-sm text-primary underline">
+                  Convidar para o time
+                </Link>
                 <div className="grid grid-cols-2 gap-3">
                   <Button
+                    disabled={!session.workspace.canWrite}
                     variant="outline"
                     onClick={() => setEditClientOpen(true)}
                   >
                     <Pencil className="size-4" /> Editar
                   </Button>
                   <Button
+                    disabled={
+                      !session.workspace.canWrite ||
+                      session.workspace.role !== "owner"
+                    }
                     variant="outline"
                     className="border-destructive/60 text-destructive-foreground hover:bg-destructive"
                     onClick={() => setDeleteClientOpen(true)}
@@ -151,6 +154,7 @@ export function ClientPostsPage({
               <Loading label="Buscando posts" compact />
             ) : (
               <PostList
+                canEdit={session.workspace.canWrite}
                 posts={posts}
                 onDeleted={(post) => {
                   setPosts((current) =>
@@ -160,10 +164,7 @@ export function ClientPostsPage({
                     current
                       ? {
                           ...current,
-                          postCount: Math.max(
-                            0,
-                            current.postCount - 1,
-                          ),
+                          postCount: Math.max(0, current.postCount - 1),
                         }
                       : current,
                   );

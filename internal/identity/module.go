@@ -15,8 +15,10 @@ import (
 )
 
 type Tenant struct {
-	ID   string `json:"id"`
-	Name string `json:"nome"`
+	CanWrite bool   `json:"canWrite"`
+	ID       string `json:"id"`
+	Name     string `json:"nome"`
+	Role     string `json:"role"`
 }
 
 type User struct {
@@ -35,6 +37,7 @@ type Claims struct {
 	UserID   string `json:"sub"`
 	TenantID string `json:"tenant"`
 	Expires  int64  `json:"exp"`
+	Role     string `json:"-"`
 }
 
 var (
@@ -76,6 +79,15 @@ func (m *Module) Login(ctx context.Context, email, password string) (Session, st
 	}
 	if err != nil {
 		return Session{}, "", fmt.Errorf("consultar conta: %w", err)
+	}
+	return m.ForMembership(ctx, account.User.ID, account.Tenant.ID)
+}
+
+// ForMembership verifies membership before issuing a session for the selected space.
+func (m *Module) ForMembership(ctx context.Context, userID, tenantID string) (Session, string, error) {
+	account, err := m.repository.AccountByMembership(ctx, userID, tenantID)
+	if err != nil {
+		return Session{}, "", err
 	}
 	token, err := m.sign(Claims{UserID: account.User.ID, TenantID: account.Tenant.ID, Expires: time.Now().Add(12 * time.Hour).Unix()})
 	return Session{User: account.User, Tenant: account.Tenant}, token, err

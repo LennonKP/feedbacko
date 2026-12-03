@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"feedbacko/internal/application"
+	"feedbacko/internal/collaboration"
 	"feedbacko/internal/domain"
 )
 
@@ -55,6 +56,23 @@ func (h *Handler) listPosts(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		fail(w, http.StatusInternalServerError, "Não foi possível carregar os posts.")
 		return
+	}
+	if h.collaboration != nil {
+		ids, e := h.collaboration.VisiblePostIDs(r.Context(), currentClaims(r).UserID, currentClaims(r).TenantID)
+		if collabError(w, e) {
+			return
+		}
+		allowed := map[string]bool{}
+		for _, id := range ids {
+			allowed[id] = true
+		}
+		filtered := []domain.Post{}
+		for _, p := range posts {
+			if allowed[p.ID] {
+				filtered = append(filtered, p)
+			}
+		}
+		posts = filtered
 	}
 	if query.Get("view") != "" || query.Get("clientId") != "" || query.Get("categoryId") != "" || query.Get("createdFrom") != "" || query.Get("deliveryFrom") != "" {
 		writeCanonical(w, http.StatusOK, map[string]any{"posts": posts})
@@ -252,6 +270,17 @@ func (h *Handler) removeDraftPiece(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *Handler) publishReview(w http.ResponseWriter, r *http.Request) {
+	if h.collaboration != nil {
+		c := currentClaims(r)
+		_, e := h.collaboration.StartRound(r.Context(), c.UserID, c.TenantID, r.PathValue("postID"), collaboration.RoundInput{Policy: "all", Visibility: "team"})
+		if collabError(w, e) {
+			return
+		}
+		p, e := h.editorial.Post(r.Context(), c.TenantID, r.PathValue("postID"))
+		writePostResult(w, p, e, "Não foi possível carregar a entrega.")
+		return
+	}
+
 	post, err := h.editorial.PublishReview(r.Context(), currentClaims(r).TenantID, r.PathValue("postID"))
 	if errors.Is(err, domain.ErrInvalid) {
 		fail(w, http.StatusUnprocessableEntity, "Adicione pelo menos uma peça antes de enviar para revisão.")
@@ -261,6 +290,17 @@ func (h *Handler) publishReview(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *Handler) withdrawReview(w http.ResponseWriter, r *http.Request) {
+	if h.collaboration != nil {
+		c := currentClaims(r)
+		e := h.collaboration.SetCycle(r.Context(), c.UserID, c.TenantID, r.PathValue("postID"), "draft")
+		if collabError(w, e) {
+			return
+		}
+		p, e := h.editorial.Post(r.Context(), c.TenantID, r.PathValue("postID"))
+		writePostResult(w, p, e, "Não foi possível carregar a entrega.")
+		return
+	}
+
 	post, err := h.editorial.WithdrawReview(r.Context(), currentClaims(r).TenantID, r.PathValue("postID"))
 	if errors.Is(err, domain.ErrForbidden) {
 		fail(w, http.StatusConflict, "Esta entrega não pode ser retirada da revisão. Uma aprovação é definitiva.")

@@ -2,18 +2,21 @@ locals {
   services = toset([
     "artifactregistry.googleapis.com",
     "cloudbuild.googleapis.com",
+    "cloudscheduler.googleapis.com",
     "iam.googleapis.com",
     "run.googleapis.com",
     "secretmanager.googleapis.com",
   ])
 
   secret_ids = {
-    database_url           = "${var.app_name}-database-url"
-    migration_database_url = "${var.app_name}-migration-database-url"
-    jwt_secret             = "${var.app_name}-jwt-secret"
-    proxy_secret           = "${var.app_name}-proxy-secret"
-    s3_access_key          = "${var.app_name}-s3-access-key"
-    s3_secret_key          = "${var.app_name}-s3-secret-key"
+    database_url               = "${var.app_name}-database-url"
+    migration_database_url     = "${var.app_name}-migration-database-url"
+    jwt_secret                 = "${var.app_name}-jwt-secret"
+    proxy_secret               = "${var.app_name}-proxy-secret"
+    s3_access_key              = "${var.app_name}-s3-access-key"
+    s3_secret_key              = "${var.app_name}-s3-secret-key"
+    mercadopago_access_token   = "${var.app_name}-mercadopago-access-token"
+    mercadopago_webhook_secret = "${var.app_name}-mercadopago-webhook-secret"
   }
 }
 

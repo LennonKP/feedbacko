@@ -3,6 +3,7 @@ package httpapi
 import (
 	"errors"
 	"net/http"
+	"net/url"
 
 	"feedbacko/internal/domain"
 )
@@ -122,6 +123,13 @@ func (h *Handler) getClientArea(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		fail(w, http.StatusInternalServerError, "Não foi possível carregar a área do cliente.")
 		return
+	}
+	if h.collaboration != nil {
+		for i := range area.Posts {
+			if area.Posts[i].CoverMedia != "" {
+				area.Posts[i].CoverMedia += "?areaToken=" + url.QueryEscape(r.PathValue("token"))
+			}
+		}
 	}
 	write(w, http.StatusOK, area)
 }

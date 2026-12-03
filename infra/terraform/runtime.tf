@@ -54,13 +54,13 @@ resource "google_cloud_run_v2_service" "api" {
       }
 
       dynamic "env" {
-        for_each = {
+        for_each = merge({
           DATABASE_URL  = local.secret_ids.database_url
           JWT_SECRET    = local.secret_ids.jwt_secret
           PROXY_SECRET  = local.secret_ids.proxy_secret
           S3_ACCESS_KEY = local.secret_ids.s3_access_key
           S3_SECRET_KEY = local.secret_ids.s3_secret_key
-        }
+        }, local.billing_env)
         content {
           name = env.key
           value_source {

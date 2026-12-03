@@ -6,6 +6,8 @@ import {
   createRouter,
 } from "@tanstack/react-router";
 import { lazy, Suspense } from "react";
+import { TeamsPage } from "../features/teams/TeamsPage";
+import { InvitationPage } from "../features/teams/InvitationPage";
 import { LoginPage } from "../features/auth/LoginPage";
 import { useSession } from "../features/auth/SessionProvider";
 import { EmptyState, Loading } from "../shared/ui";
@@ -51,6 +53,23 @@ const loginRoute = createRoute({
   component: LoginRoute,
 });
 
+const teamsRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/times",
+  component: TeamsRoute,
+});
+const invitationRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/convite",
+  component: InvitationPage,
+});
+function TeamsRoute() {
+  const { session, loading } = useSession();
+  if (loading) return <Loading label="Abrindo seus times" />;
+  if (!session) return <Navigate to="/entrar" replace />;
+  return <TeamsPage />;
+}
+
 const clientsRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/clientes",
@@ -91,6 +110,8 @@ function HomeRoute() {
   const { session, loading, setSession } = useSession();
   if (loading) return <Loading label="Organizando seu estúdio" />;
   if (!session) return <Navigate to="/entrar" replace />;
+  if (!session.workspace.id || session.workspace.role === "reviewer")
+    return <Navigate to="/times" replace />;
   return (
     <Suspense fallback={<Loading label="Abrindo o calendário" />}>
       <DashboardPage session={session} onLogout={() => setSession(null)} />
@@ -102,6 +123,8 @@ function ClientsRoute() {
   const { session, loading, setSession } = useSession();
   if (loading) return <Loading label="Organizando seu estúdio" />;
   if (!session) return <Navigate to="/entrar" replace />;
+  if (!session.workspace.id || session.workspace.role === "reviewer")
+    return <Navigate to="/times" replace />;
   return (
     <Suspense fallback={<Loading label="Abrindo seus clientes" />}>
       <ClientsPage session={session} onLogout={() => setSession(null)} />
@@ -114,6 +137,8 @@ function ClientRoute() {
   const { clientId } = clientPostsRoute.useParams();
   if (loading) return <Loading label="Organizando seu estúdio" />;
   if (!session) return <Navigate to="/entrar" replace />;
+  if (!session.workspace.id || session.workspace.role === "reviewer")
+    return <Navigate to="/times" replace />;
   return (
     <Suspense fallback={<Loading label="Abrindo as entregas do cliente" />}>
       <ClientPostsPage
@@ -137,6 +162,8 @@ function PostRoute() {
   const { postId } = postRoute.useParams();
   if (loading) return <Loading label="Organizando seu estúdio" />;
   if (!session) return <Navigate to="/entrar" replace />;
+  if (!session.workspace.id || session.workspace.role === "reviewer")
+    return <Navigate to="/times" replace />;
   return (
     <Suspense fallback={<Loading label="Abrindo a entrega" />}>
       <PostEditorPage
@@ -176,6 +203,8 @@ function CanonicalClientReviewRoute() {
 }
 
 const routeTree = rootRoute.addChildren([
+  teamsRoute,
+  invitationRoute,
   homeRoute,
   loginRoute,
   clientsRoute,

@@ -50,3 +50,9 @@ variable "max_instances" {
   type        = number
   default     = 3
 }
+
+variable "enable_billing" {
+  description = "Habilita Mercado Pago e reconciliação agendada após preencher os dois secrets."
+  type        = bool
+  default     = false
+}

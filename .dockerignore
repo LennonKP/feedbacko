@@ -8,3 +8,11 @@ infra
 web/dist
 web/node_modules
 **/*.tsbuildinfo
+
+.aws
+.neon
+.codex
+.agents
+.playwright-mcp
+web/test-results
+web/playwright-report

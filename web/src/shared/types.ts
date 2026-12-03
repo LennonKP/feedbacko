@@ -36,6 +36,8 @@ export interface Client {
 }
 
 export interface Post {
+  cycle?: "draft" | "sent" | "closed";
+  approvalStatus?: Decision;
   id: string;
   clientId: string;
   clientName: string;
@@ -81,7 +83,12 @@ export interface ClientArea {
 
 export interface Session {
   user: { id: string; name: string; email: string };
-  workspace: { id: string; name: string };
+  workspace: {
+    id: string;
+    name: string;
+    role: "owner" | "creator" | "reviewer";
+    canWrite: boolean;
+  };
 }
 
 export type View =
