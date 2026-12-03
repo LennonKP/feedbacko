@@ -17,7 +17,7 @@ locals {
   github_ci = var.github_repository != ""
 
   deployer_roles = toset([
-    "roles/artifactregistry.writer",
+    "roles/artifactregistry.admin",
     "roles/run.admin",
     "roles/iam.serviceAccountUser",
     "roles/iam.serviceAccountAdmin",
