@@ -237,6 +237,8 @@ test("contas sem time e com plano vencido têm estados claros", async ({
     page.getByRole("button", { name: "Criar time", exact: true }),
   ).toHaveCount(0);
   await page.getByRole("button", { name: "Sair", exact: true }).click();
+  await expect(page).toHaveURL(/\/entrar$/);
+  await expect(page.getByRole("textbox", { name: /e-mail/i })).toBeVisible();
   await login(page, "expirado");
   await page.goto("/times");
   await expect(

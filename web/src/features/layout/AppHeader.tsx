@@ -1,4 +1,6 @@
 import { Link, useNavigate } from "@tanstack/react-router";
+import { useState } from "react";
+import { toast } from "sonner";
 import { api } from "../../shared/api";
 import type { Session } from "../../shared/types";
 import { Brand, ExitIcon } from "../../shared/ui";
@@ -12,10 +14,19 @@ export function AppHeader({
 }) {
   const navigate = useNavigate();
 
+  const [leaving, setLeaving] = useState(false);
+
   async function logout() {
-    await api.logout().catch(() => undefined);
+    setLeaving(true);
+    try {
+      await api.logout();
+    } catch {
+      toast.error("Não foi possível sair. Tente novamente.");
+      setLeaving(false);
+      return;
+    }
     onLogout();
-    navigate({ to: "/entrar" });
+    void navigate({ to: "/entrar", replace: true });
   }
 
   return (
@@ -33,8 +44,11 @@ export function AppHeader({
           Times
         </Link>
         <button
-          className="grid size-10 place-items-center rounded-full border border-border text-muted-foreground transition hover:border-primary hover:text-primary"
+          className="grid size-10 place-items-center rounded-full border border-border text-muted-foreground transition hover:border-primary hover:text-primary disabled:opacity-50"
+          type="button"
           onClick={logout}
+          disabled={leaving}
+          aria-busy={leaving}
           aria-label="Sair"
         >
           <ExitIcon />
