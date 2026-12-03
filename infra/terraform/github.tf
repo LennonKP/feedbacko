@@ -87,7 +87,7 @@ resource "google_storage_bucket_iam_member" "deployer_state" {
   count = local.github_ci && var.tf_state_bucket != "" ? 1 : 0
 
   bucket = var.tf_state_bucket
-  role   = "roles/storage.objectAdmin"
+  role   = "roles/storage.admin" # objectAdmin não lê a política IAM do bucket
   member = "serviceAccount:${google_service_account.deployer[0].email}"
 }
 
